@@ -1,15 +1,127 @@
-'use client'
+import type { CSSProperties } from 'react'
+import { ArrowUpRight, BookOpen, Medal, Trophy, type LucideIcon } from 'lucide-react'
+import { AWARDS_AND_PUBLICATIONS, type AwardCategory } from '@/lib/portfolio-data'
 
-import { ScrollAnimation, StaggerContainer, StaggerItem } from '@/components/ui/scroll-animation'
-import { Award, BookOpen, Medal, Trophy } from 'lucide-react'
+const CATEGORY_STYLE: Record<
+  AwardCategory,
+  { label: string; icon: LucideIcon; accent: string; ctaLabel: string }
+> = {
+  award: {
+    label: 'Award',
+    icon: Trophy,
+    accent: '#ffd84d',
+    ctaLabel: 'View Recognition',
+  },
+  publication: {
+    label: 'Publication',
+    icon: BookOpen,
+    accent: '#38bdf8',
+    ctaLabel: 'Read Publication',
+  },
+  competition: {
+    label: 'Competition',
+    icon: Medal,
+    accent: '#4ade80',
+    ctaLabel: 'View Highlight',
+  },
+}
 
-const awards = [
-    { title: 'Best Game', event: 'FootballVerse AI · BRAC University Club Fair — Summer 2026', description: 'Recognised among all BUCC departmental entries for innovation, creativity, and technical excellence.', icon: Trophy, tone: 'amber' },
-    { title: 'Top 8 Finalist', event: 'AI Hackathon 2025 · Team Null_Pointers_V3', description: 'Built an AI Flood Management System for flood prediction, early SMS alerts, and community preparedness.', icon: Trophy, tone: 'emerald' },
-    { title: 'Published Author', event: 'BUCC SyncUp · April 2026', description: 'Published “AI vs AI: The Future of Cyber Defence,” examining AI as both cyber attacker and defender.', icon: BookOpen, tone: 'violet' },
-    { title: 'Technical Write-up', event: 'SignTutor 1.0 · Kaggle', description: 'Published work on real-time, privacy-first ASL tutoring with computer vision and Gemini feedback.', icon: Award, tone: 'blue' },
-    { title: 'Participant', event: 'National Robotics Championship (NRC)', description: 'Participated in a national-level robotics competition.', icon: Medal, tone: 'slate' },
-    { title: 'Participant', event: 'Traction Obhyudoy Robotics Competition', description: 'Competed in Prompt Engineering and Pathfinder line-following robot events.', icon: Medal, tone: 'orange' },
-]
-const tones: Record<string, string> = { amber: 'from-amber-500/20 to-yellow-500/20 border-amber-500/30 text-amber-500', emerald: 'from-emerald-500/20 to-teal-500/20 border-emerald-500/30 text-emerald-500', violet: 'from-violet-500/20 to-purple-500/20 border-violet-500/30 text-violet-500', blue: 'from-blue-500/20 to-cyan-500/20 border-blue-500/30 text-blue-500', slate: 'from-slate-400/20 to-gray-400/20 border-slate-400/30 text-slate-400', orange: 'from-orange-500/20 to-amber-500/20 border-orange-500/30 text-orange-500' }
-export function AwardsSection() { return <section className="py-20 md:py-24 relative overflow-hidden"><div className="absolute inset-0 bg-gradient-to-b from-background via-card/30 to-background pointer-events-none" /><div className="container mx-auto px-4 sm:px-6 relative z-10"><ScrollAnimation className="text-center mb-12"><h2 className="section-title">Awards & Publications</h2><p className="mt-8 text-muted-foreground max-w-2xl mx-auto">Recognition, competition milestones, and writing.</p></ScrollAnimation><StaggerContainer className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-5xl mx-auto">{awards.map((award) => { const Icon = award.icon; return <StaggerItem key={award.event}><div className={`h-full p-6 rounded-2xl border bg-gradient-to-br ${tones[award.tone]} transition-transform hover:-translate-y-1`}><div className="mb-4 p-3 rounded-xl bg-card/50 inline-block"><Icon className="h-7 w-7" /></div><h3 className="font-bold text-foreground">{award.title}</h3><p className="font-medium text-sm mt-1">{award.event}</p><p className="text-sm text-muted-foreground mt-3">{award.description}</p></div></StaggerItem>})}</StaggerContainer></div></section> }
+export function AwardsSection() {
+  return (
+    <section
+      id="awards"
+      className="relative scroll-mt-24 border-t border-dashed border-white/10 py-24 sm:py-32"
+    >
+      <div className="mx-auto w-full max-w-6xl px-6 sm:px-10">
+        <div data-reveal="">
+          <p className="label-mono text-white/50">
+            <span className="text-(--accent)">07</span> / Awards &amp; Publications
+          </p>
+          <h2 className="headline mt-3 text-3xl text-white sm:text-5xl">
+            Recognition &amp; Writing
+          </h2>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/60 sm:text-base">
+            Competition finishes, university honors, technical articles, and robotics
+            milestones with direct source links.
+          </p>
+        </div>
+
+        <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {AWARDS_AND_PUBLICATIONS.map((item, idx) => {
+            const meta = CATEGORY_STYLE[item.category]
+            const Icon = meta.icon
+
+            return (
+              <article
+                key={item.id}
+                data-glass="true"
+                data-reveal=""
+                style={
+                  {
+                    '--reveal-delay': `${idx * 0.05}s`,
+                  } as CSSProperties
+                }
+                className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-white/15 bg-white/[0.04] p-6 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_20px_50px_-24px_rgba(0,0,0,0.7)] transition-[transform,border-color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.065] motion-reduce:hover:translate-y-0"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-85"
+                  style={{
+                    background: `linear-gradient(90deg, transparent 8%, ${meta.accent} 50%, transparent 92%)`,
+                  }}
+                />
+
+                <div className="relative z-[2]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-white/60">
+                      <span
+                        aria-hidden="true"
+                        className="size-1.5 rounded-full"
+                        style={{
+                          backgroundColor: meta.accent,
+                          boxShadow: `0 0 10px ${meta.accent}`,
+                        }}
+                      />
+                      {meta.label}
+                    </span>
+
+                    <span className="inline-flex size-9 items-center justify-center rounded-xl border border-white/12 bg-white/[0.05] text-white/80 transition-colors group-hover:border-white/25 group-hover:text-white">
+                      <Icon className="size-4" aria-hidden="true" />
+                    </span>
+                  </div>
+
+                  <h3 className="mt-4 font-display text-lg font-light leading-snug tracking-tight text-white">
+                    {item.title}
+                  </h3>
+
+                  <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-white/45">
+                    {item.context}
+                  </p>
+
+                  <p className="mt-3 text-sm leading-relaxed text-white/65">
+                    {item.description}
+                  </p>
+                </div>
+
+                <div className="relative z-[2] mt-6 border-t border-dashed border-white/10 pt-4">
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-white/80 transition-colors hover:text-(--accent)"
+                  >
+                    <span>{meta.ctaLabel}</span>
+                    <ArrowUpRight
+                      className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
+                  </a>
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      </div>
+    </section>
+  )
+}

@@ -1,58 +1,68 @@
-"use client"
-
-import { useEffect } from 'react'
+import type { CSSProperties } from 'react'
+import { IntroAnimation } from '@/components/ui/intro-animation'
+import { CursorCanvas } from '@/components/ui/cursor-canvas'
+import { GlassEffectsObserver } from '@/components/ui/glass-effects'
 import { NavBar } from '@/components/sections/NavBar'
-import { HeroSection } from '@/components/sections/HeroSection'
+import { HeroGateway } from '@/components/sections/HeroGateway'
 import { AboutSection } from '@/components/sections/AboutSection'
-import { EducationSection } from '@/components/sections/EducationSection'
 import { ExperienceSection } from '@/components/sections/ExperienceSection'
+import { EducationSection } from '@/components/sections/EducationSection'
+import { ProjectsSection } from '@/components/sections/ProjectsSection'
 import { SkillsSection } from '@/components/sections/SkillsSection'
 import { CurrentFocusSection } from '@/components/sections/CurrentFocusSection'
-import { ProjectsSection } from '@/components/sections/ProjectsSection'
-import { CertificationsSection } from '@/components/sections/CertificationsSection'
 import { AwardsSection } from '@/components/sections/AwardsSection'
+import { CertificationsSection } from '@/components/sections/CertificationsSection'
 import { ContactSection } from '@/components/sections/ContactSection'
 import { Footer } from '@/components/sections/Footer'
-import { IntroAnimation } from '@/components/ui/intro-animation'
-import { renderCanvas, stopCanvas } from '@/components/ui/canvas'
 
 export default function Home() {
-  useEffect(() => {
-    // Initialize canvas animation with a slight delay to ensure DOM is ready
-    const timer = setTimeout(() => {
-      renderCanvas()
-    }, 100)
-
-    return () => {
-      clearTimeout(timer)
-      stopCanvas()
-    }
-  }, [])
-
   return (
     <IntroAnimation>
-      {/* Canvas Animation - Fixed on top of everything with pointer-events-none */}
-      <canvas
-        id="canvas"
-        className="fixed inset-0 z-50 pointer-events-none"
-        style={{ mixBlendMode: 'screen' }}
-      />
+      <GlassEffectsObserver />
+      <CursorCanvas />
+      <NavBar />
 
-      {/* Main Content */}
-      <main className="relative z-10 min-h-screen bg-transparent text-foreground antialiased selection:bg-primary/30 selection:text-foreground overflow-x-hidden">
-        <NavBar />
-        <HeroSection />
-        <AboutSection />
-        <EducationSection />
-        <ExperienceSection />
-        <SkillsSection />
-        <CurrentFocusSection />
-        <ProjectsSection />
-        <CertificationsSection />
-        <AwardsSection />
-        <ContactSection />
-        <Footer />
+      <main className="relative bg-[#06060a] text-[#ededed]">
+        <HeroGateway />
+
+        <div className="relative overflow-x-clip bg-[#06060a]">
+          {/* Sticky viewport optical backdrop: dotted matrix + ambient drifting glows */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none sticky top-0 z-0 h-0 w-full overflow-visible"
+          >
+            <div className="relative h-dvh w-full overflow-hidden">
+              <div className="backdrop-grid absolute inset-0 opacity-70" />
+              <div
+                className="glow-blob absolute -left-24 top-1/4 size-80 will-change-transform motion-safe:animate-drift-1 sm:size-[28rem]"
+                style={{ '--c': 'rgb(79 70 229 / 0.16)' } as CSSProperties}
+              />
+              <div
+                className="glow-blob absolute -right-24 bottom-1/4 size-72 will-change-transform motion-safe:animate-drift-2 sm:size-[26rem]"
+                style={{ '--c': 'rgb(14 165 233 / 0.12)' } as CSSProperties}
+              />
+              <div
+                className="glow-blob absolute left-1/3 top-0 size-64 will-change-transform motion-safe:animate-drift-3"
+                style={{ '--c': 'rgb(192 38 211 / 0.11)' } as CSSProperties}
+              />
+            </div>
+          </div>
+
+          <div className="relative z-10">
+            <AboutSection />
+            <ExperienceSection />
+            <EducationSection />
+            <ProjectsSection />
+            <SkillsSection />
+            <CurrentFocusSection />
+            <AwardsSection />
+            <CertificationsSection />
+            <ContactSection />
+          </div>
+        </div>
       </main>
+
+      <Footer />
     </IntroAnimation>
   )
 }

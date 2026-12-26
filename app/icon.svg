@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#06060a" />
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.5" />
+  <defs>
+    <linearGradient id="prism-edge" x1="16" y1="12" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
+      <stop offset="50%" stop-color="#a5b4fc" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.9" />
+    </linearGradient>
+    <linearGradient id="prism-fill" x1="20" y1="16" x2="46" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#a5b4fc" stop-opacity="0.06" />
+    </linearGradient>
+  </defs>
+  <line x1="6" y1="30" x2="26" y2="31" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2" stroke-linecap="round" />
+  <line x1="39" y1="29" x2="58" y2="20" stroke="#ff4d5e" stroke-width="1.6" stroke-linecap="round" />
+  <line x1="41" y1="32" x2="58" y2="30" stroke="#ffd84d" stroke-width="1.6" stroke-linecap="round" />
+  <line x1="42" y1="35" x2="58" y2="39" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" />
+  <line x1="43" y1="38" x2="57" y2="48" stroke="#c084fc" stroke-width="1.6" stroke-linecap="round" />
+  <polygon points="32,12 50,47 14,47" fill="url(#prism-fill)" stroke="url(#prism-edge)" stroke-width="2.2" stroke-linejoin="round" />
+</svg>

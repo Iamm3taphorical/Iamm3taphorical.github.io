@@ -1,105 +1,137 @@
-'use client'
+'use client';
 
-import { motion } from 'framer-motion'
-import { Github, Linkedin, Mail, Code2, Trophy, Heart, ArrowUp } from 'lucide-react'
-
-const socialLinks = [
-    { href: "https://www.linkedin.com/in/mahir-dyan-47b396310/", icon: Linkedin, label: "LinkedIn" },
-    { href: "https://github.com/Iamm3taphorical", icon: Github, label: "GitHub" },
-    { href: "https://codeforces.com/profile/mahir.dyan", icon: Code2, label: "Codeforces" },
-    { href: "https://leetcode.com/u/gnkF6xnyA4/", icon: Trophy, label: "LeetCode" },
-    { href: "mailto:mahirdyan30@gmail.com", icon: Mail, label: "Email" },
-]
-
-const quickLinks = [
-    { href: "#home", label: "Home" },
-    { href: "#about", label: "About" },
-    { href: "#skills", label: "Skills" },
-    { href: "#projects", label: "Projects" },
-    { href: "#contact", label: "Contact" },
-]
+import { SITE_IDENTITY } from '@/lib/portfolio-data';
+import { VisitorCounter } from '@/components/ui/visitor-counter';
 
 export function Footer() {
-    const scrollToTop = () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' })
-    }
+  const scrollToTop = () => {
+    const prefersReduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
 
-    return (
-        <footer className="relative bg-card/50 border-t border-border">
-            <div className="container mx-auto px-4 sm:px-6 py-12 md:py-16">
-                <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-8 md:gap-12 mb-8 md:mb-12">
-                    {/* Brand */}
-                    <div>
-                        <h3 className="text-xl font-bold mb-3 text-primary">
-                            Mahir Dyan
-                        </h3>
-                        <p className="text-sm text-muted-foreground mb-4 max-w-xs">
-                            CS & Engineering student passionate about robotics, AI, and software development.
-                        </p>
-                        <p className="text-xs text-muted-foreground flex items-center gap-1">
-                            Made with <Heart className="h-3 w-3 text-red-500 fill-red-500" /> in Dhaka
-                        </p>
-                    </div>
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReduced ? 'auto' : 'smooth',
+    });
+  };
 
-                    {/* Quick Links */}
-                    <div>
-                        <h4 className="text-sm font-semibold mb-3 text-foreground">Quick Links</h4>
-                        <ul className="space-y-2">
-                            {quickLinks.map((link) => (
-                                <li key={link.label}>
-                                    <a
-                                        href={link.href}
-                                        className="text-sm text-muted-foreground hover:text-primary transition-colors"
-                                    >
-                                        {link.label}
-                                    </a>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    {/* Connect */}
-                    <div>
-                        <h4 className="text-sm font-semibold mb-3 text-foreground">Connect</h4>
-                        <div className="flex flex-wrap gap-2 mb-4">
-                            {socialLinks.map((social, index) => (
-                                <a
-                                    key={index}
-                                    href={social.href}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="p-2 rounded-lg bg-secondary/50 text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
-                                    aria-label={social.label}
-                                >
-                                    <social.icon className="h-4 w-4" />
-                                </a>
-                            ))}
-                        </div>
-                        <a
-                            href="mailto:mahirdyan30@gmail.com"
-                            className="text-xs text-muted-foreground hover:text-primary transition-colors"
-                        >
-                            mahirdyan30@gmail.com
-                        </a>
-                    </div>
-                </div>
-
-                {/* Bottom */}
-                <div className="pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <p className="text-xs text-muted-foreground">
-                        © {new Date().getFullYear()} Mahir Dyan. All rights reserved.
-                    </p>
-
-                    <motion.button
-                        onClick={scrollToTop}
-                        className="p-2 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
-                        whileTap={{ scale: 0.95 }}
-                        aria-label="Scroll to top"
-                    >
-                        <ArrowUp className="h-4 w-4" />
-                    </motion.button>
-                </div>
+  return (
+    <footer className="relative z-10 border-t border-dashed border-white/15 bg-[#06060a] text-[#ededed]">
+      <div className="mx-auto max-w-6xl px-6 py-12 sm:px-10 sm:py-16">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:items-start">
+          {/* Identity & Location */}
+          <div className="space-y-4 md:col-span-5">
+            <p className="font-display text-xl font-light uppercase tracking-[0.06em] text-white sm:text-2xl">
+              {SITE_IDENTITY.fullName}
+            </p>
+            <p className="max-w-sm font-mono text-xs leading-relaxed text-white/60">
+              {SITE_IDENTITY.heroSubtitle}
+            </p>
+            <div className="flex flex-col gap-2 pt-1 font-mono text-xs text-white/60">
+              <span className="inline-flex items-center gap-2">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="size-3.5 shrink-0 text-[#a5b4fc]"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                {SITE_IDENTITY.location}
+              </span>
+              <a
+                href={`mailto:${SITE_IDENTITY.email}`}
+                className="inline-flex w-fit items-center gap-2 transition-colors hover:text-white"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="size-3.5 shrink-0 text-[#a5b4fc]"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+                {SITE_IDENTITY.email}
+              </a>
             </div>
-        </footer>
-    )
+          </div>
+
+          {/* Verified Profiles */}
+          <div className="space-y-4 md:col-span-7">
+            <p className="label-mono text-white/50">Verified Profiles</p>
+            <ul className="flex flex-wrap gap-2.5">
+              {SITE_IDENTITY.profiles.map((profile) => {
+                const isExternal = profile.url.startsWith('http');
+
+                return (
+                  <li key={profile.id}>
+                    <a
+                      href={profile.url}
+                      target={isExternal ? '_blank' : undefined}
+                      rel={isExternal ? 'noopener noreferrer' : undefined}
+                      data-glass="true"
+                      className="relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-white/75 transition-colors hover:border-white/30 hover:bg-white/[0.08] hover:text-white"
+                    >
+                      <span>{profile.label}</span>
+                      <span
+                        aria-hidden="true"
+                        className="text-white/40"
+                      >
+                        ·
+                      </span>
+                      <span className="normal-case tracking-normal text-white/55">
+                        {profile.handle}
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+
+        {/* Bottom Metadata Bar */}
+        <div className="mt-10 flex flex-col gap-4 border-t border-dashed border-white/15 pt-8 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-4">
+            <p className="font-mono text-xs text-white/50">
+              © {new Date().getFullYear()} {SITE_IDENTITY.fullName}. All rights reserved.
+            </p>
+            <VisitorCounter compact />
+          </div>
+
+          <button
+            type="button"
+            onClick={scrollToTop}
+            aria-label="Scroll to top"
+            data-glass="true"
+            className="group relative inline-flex w-fit items-center gap-2 overflow-hidden rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-white/80 transition-colors hover:border-white/30 hover:bg-white/[0.1] hover:text-white"
+          >
+            <span>Back to top</span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="size-3.5 text-white/70 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:text-white"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M12 19V5M5 12l7-7 7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </footer>
+  );
 }

@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Unbounded } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
-import { SoundProvider } from "@/components/ui/sound-provider";
+import { SITE_IDENTITY } from "@/lib/portfolio-data";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,15 +15,50 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+const unbounded = Unbounded({
+  variable: "--font-unbounded",
+  subsets: ["latin"],
+  weight: "300",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Mahir Dyan | Portfolio",
-  description: "Computer Science & Engineering Student | Robotics & AI Enthusiast | Software Developer & Builder. Portfolio showcasing projects in machine learning, robotics, and full-stack development.",
-  keywords: ["Mahir Dyan", "Portfolio", "Computer Science", "BRAC University", "Robotics", "AI", "Machine Learning", "Full Stack Developer"],
-  authors: [{ name: "Mahir Dyan" }],
+  metadataBase: new URL(SITE_IDENTITY.portfolioUrl),
+  title: `${SITE_IDENTITY.fullName} | Portfolio`,
+  description:
+    "Computer Science & Engineering student at BRAC University building robotics systems, computer vision pipelines, full-stack platforms, and AI evaluation workflows.",
+  keywords: [
+    "Mahir Dyan",
+    "Iamm3taphorical",
+    "BRAC University",
+    "Computer Science and Engineering",
+    "Robotics",
+    "Computer Vision",
+    "Full-Stack Development",
+    "AI Data Trainer",
+    "Dhaka",
+  ],
+  authors: [{ name: SITE_IDENTITY.fullName, url: SITE_IDENTITY.portfolioUrl }],
+  creator: SITE_IDENTITY.fullName,
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "32x32" },
+    ],
+    shortcut: "/icon.svg",
+  },
   openGraph: {
-    title: "Mahir Dyan | Portfolio",
-    description: "Computer Science & Engineering Student | Robotics & AI Enthusiast",
+    title: `${SITE_IDENTITY.fullName} | Portfolio`,
+    description: SITE_IDENTITY.heroSubtitle,
+    url: SITE_IDENTITY.portfolioUrl,
+    siteName: SITE_IDENTITY.fullName,
+    locale: "en_US",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE_IDENTITY.fullName} | Portfolio`,
+    description: SITE_IDENTITY.heroSubtitle,
   },
 };
 
@@ -33,10 +67,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b111f" },
-  ],
+  themeColor: "#06060a",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({
@@ -45,20 +77,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased relative min-h-screen overflow-x-hidden`}
-      >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <SoundProvider>
-            {children}
-          </SoundProvider>
-        </ThemeProvider>
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${geistSans.variable} ${geistMono.variable} ${unbounded.variable} h-full antialiased`}
+    >
+      <body className="min-h-full flex flex-col bg-[#06060a] text-[#ededed] overflow-x-hidden">
+        {children}
       </body>
     </html>
   );

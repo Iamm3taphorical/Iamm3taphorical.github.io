@@ -1,116 +1,108 @@
-'use client'
-
-import { ScrollAnimation } from '@/components/ui/scroll-animation'
-import { motion } from 'framer-motion'
-import { GraduationCap, MapPin, Calendar } from 'lucide-react'
-
-const education = [
-    {
-        degree: "Bachelor of Computer Science and Engineering",
-        institution: "BRAC University",
-        location: "Dhaka, Bangladesh",
-        period: "2023 - Present",
-        description: "Pursuing BSc in CSE with focus on AI, Robotics, and Software Engineering",
-        current: true,
-    },
-    {
-        degree: "Higher Secondary School Certificate",
-        institution: "Mohammadpur Government College",
-        location: "Dhaka, Bangladesh",
-        period: "2020 - 2022",
-        description: "Science stream with focus on Physics, Chemistry, and Mathematics",
-        current: false,
-    },
-    {
-        degree: "Secondary School Certificate",
-        institution: "Dhanmondi Government Boys High School",
-        location: "Dhaka, Bangladesh",
-        period: "2017 - 2020",
-        description: "Foundation education in science and mathematics",
-        current: false,
-    },
-]
+import type { CSSProperties } from "react";
+import { ArrowUpRight, GraduationCap, MapPin } from "lucide-react";
+import { EDUCATION } from "@/lib/portfolio-data";
 
 export function EducationSection() {
-    return (
-        <section id="education" className="py-24 relative overflow-hidden">
-            {/* Background */}
-            <div className="absolute inset-0 bg-gradient-to-b from-card/50 via-background to-card/50 pointer-events-none" />
+  return (
+    <section
+      id="education"
+      className="relative border-t border-dashed border-white/10 py-24 sm:py-32"
+    >
+      <div className="mx-auto max-w-6xl px-6 sm:px-10">
+        <div data-reveal="" className="mb-12 sm:mb-16">
+          <p className="label-mono text-white/50">
+            <span className="text-[var(--accent)]">03</span> / Education
+          </p>
+          <h2 className="headline mt-3 text-3xl text-white sm:text-5xl">
+            Education
+          </h2>
+        </div>
 
-            <div className="container mx-auto px-6 relative z-10">
-                <ScrollAnimation className="text-center mb-16">
-                    <h2 className="section-title">Education</h2>
-                </ScrollAnimation>
+        <div className="relative ml-2 space-y-6 border-l border-dashed border-white/15 pl-7 sm:ml-4 sm:space-y-8 sm:pl-10">
+          {EDUCATION.map((item, index) => (
+            <div
+              key={item.id}
+              data-reveal=""
+              style={{ "--reveal-delay": `${index * 0.08}s` } as CSSProperties}
+              className="relative"
+            >
+              <span
+                aria-hidden="true"
+                className={`absolute -left-[34px] top-8 flex size-3 items-center justify-center rounded-full sm:-left-[46px] ${
+                  item.current
+                    ? "bg-[var(--accent)] shadow-[0_0_16px_var(--accent)]"
+                    : "border border-white/35 bg-[#06060a]"
+                }`}
+              >
+                {item.current && (
+                  <span className="absolute inline-flex size-5 rounded-full bg-[var(--accent)]/35 motion-safe:animate-ping" />
+                )}
+              </span>
 
-                {/* Timeline */}
-                <div className="max-w-3xl mx-auto relative">
-                    {/* Timeline Line */}
-                    <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-primary via-accent to-primary/20" />
+              <article
+                data-glass="true"
+                className="relative overflow-hidden rounded-3xl border border-white/15 bg-white/[0.04] p-6 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_20px_50px_-24px_rgba(0,0,0,0.7)] transition-[border-color,background-color] duration-300 hover:border-white/25 hover:bg-white/[0.06] sm:p-8"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent"
+                />
 
-                    {education.map((item, index) => (
-                        <ScrollAnimation
-                            key={index}
-                            delay={index * 0.15}
-                            direction={index % 2 === 0 ? "right" : "left"}
-                        >
-                            <div className={`relative flex items-center mb-12 ${index % 2 === 0 ? 'md:flex-row-reverse' : ''}`}>
-                                {/* Timeline Dot */}
-                                <motion.div
-                                    className="absolute left-8 md:left-1/2 w-4 h-4 -translate-x-1/2 rounded-full bg-primary z-10"
-                                    initial={{ scale: 0 }}
-                                    whileInView={{ scale: 1 }}
-                                    viewport={{ once: true }}
-                                    transition={{ delay: index * 0.2, type: "spring" }}
-                                >
-                                    {item.current && (
-                                        <span className="absolute inset-0 rounded-full bg-primary animate-ping opacity-75" />
-                                    )}
-                                </motion.div>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="label-mono text-white/50">
+                    {item.period}
+                  </span>
 
-                                {/* Content Card */}
-                                <motion.div
-                                    className={`ml-16 md:ml-0 md:w-[calc(50%-2rem)] ${index % 2 === 0 ? 'md:mr-auto md:pr-8' : 'md:ml-auto md:pl-8'}`}
-                                    whileHover={{ scale: 1.02 }}
-                                >
-                                    <div className="card-3d bg-card/80 backdrop-blur-sm p-6 rounded-2xl border border-border hover:border-primary/30 transition-all group">
-                                        {/* Current Badge */}
-                                        {item.current && (
-                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-medium mb-3">
-                                                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                                                Currently Pursuing
-                                            </span>
-                                        )}
-
-                                        <h3 className="text-xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
-                                            {item.degree}
-                                        </h3>
-
-                                        <div className="flex items-center gap-2 text-primary font-medium mb-2">
-                                            <GraduationCap className="h-4 w-4" />
-                                            {item.institution}
-                                        </div>
-
-                                        <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mb-3">
-                                            <div className="flex items-center gap-1">
-                                                <MapPin className="h-3.5 w-3.5" />
-                                                {item.location}
-                                            </div>
-                                            <div className="flex items-center gap-1">
-                                                <Calendar className="h-3.5 w-3.5" />
-                                                {item.period}
-                                            </div>
-                                        </div>
-
-                                        <p className="text-sm text-muted-foreground">
-                                            {item.description}
-                                        </p>
-                                    </div>
-                                </motion.div>
-                            </div>
-                        </ScrollAnimation>
-                    ))}
+                  {item.current && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-300">
+                      <span aria-hidden="true" className="relative flex size-1.5">
+                        <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400/75 motion-safe:animate-ping" />
+                        <span className="relative inline-flex size-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+                      </span>
+                      Current
+                    </span>
+                  )}
                 </div>
+
+                <h3 className="mt-3 text-lg font-medium leading-snug text-white sm:text-xl">
+                  {item.degree}
+                </h3>
+
+                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                  {item.url ? (
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 font-medium text-[var(--accent)] transition-colors hover:text-white"
+                    >
+                      <GraduationCap aria-hidden="true" className="size-4" />
+                      <span>{item.institution}</span>
+                      <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center gap-2 font-medium text-white/80">
+                      <GraduationCap
+                        aria-hidden="true"
+                        className="size-4 text-[var(--accent)]"
+                      />
+                      <span>{item.institution}</span>
+                    </span>
+                  )}
+
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs text-white/50">
+                    <MapPin
+                      aria-hidden="true"
+                      className="size-3.5 text-white/40"
+                    />
+                    {item.location}
+                  </span>
+                </div>
+              </article>
             </div>
-        </section>
-    )
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }

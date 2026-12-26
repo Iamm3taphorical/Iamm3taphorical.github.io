@@ -1,93 +1,242 @@
 'use client'
 
-import { motion } from 'framer-motion'
-import { ScrollAnimation } from '@/components/ui/scroll-animation'
-import { Mail, MapPin, Linkedin, Github, Send, ExternalLink } from 'lucide-react'
-import { useSounds } from '@/components/ui/sound-provider'
+import { useEffect, useRef, useState } from 'react'
+import {
+  ArrowUpRight,
+  Award,
+  Check,
+  Code2,
+  Copy,
+  Github,
+  Linkedin,
+  Mail,
+  MapPin,
+  Terminal,
+  Trophy,
+  type LucideIcon,
+} from 'lucide-react'
+import { SITE_IDENTITY, type ProfileLink } from '@/lib/portfolio-data'
 
-const contactInfo = [
-    { icon: Mail, label: 'Email', value: 'mahirdyan30@gmail.com', href: 'mailto:mahirdyan30@gmail.com' },
-    { icon: MapPin, label: 'Location', value: 'Dhaka, Bangladesh', href: null },
-    { icon: Linkedin, label: 'LinkedIn', value: 'LinkedIn Profile', href: 'https://www.linkedin.com/in/mahir-dyan-47b396310/' },
-    { icon: Github, label: 'GitHub', value: '@Iamm3taphorical', href: 'https://github.com/Iamm3taphorical' },
-]
+const PROFILE_VISUALS: Record<
+  Exclude<ProfileLink['id'], 'email'>,
+  { icon: LucideIcon; accent: string; subtitle: string }
+> = {
+  linkedin: {
+    icon: Linkedin,
+    accent: '#38bdf8',
+    subtitle: 'Experience, credentials & updates',
+  },
+  github: {
+    icon: Github,
+    accent: '#a5b4fc',
+    subtitle: 'Source repositories & open-source builds',
+  },
+  codeforces: {
+    icon: Code2,
+    accent: '#ff4d5e',
+    subtitle: 'Competitive programming handle',
+  },
+  leetcode: {
+    icon: Trophy,
+    accent: '#ff9a3c',
+    subtitle: 'Algorithm & DSA problem solving',
+  },
+  hackerrank: {
+    icon: Terminal,
+    accent: '#4ade80',
+    subtitle: 'Coding challenges & skill tracks',
+  },
+  bucc: {
+    icon: Award,
+    accent: '#c084fc',
+    subtitle: 'BRAC University Computer Club member profile',
+  },
+}
 
 export function ContactSection() {
-    const { playClick } = useSounds()
+  const [copied, setCopied] = useState(false)
+  const timerRef = useRef<number | null>(null)
 
-    const handleSendMessage = () => {
-        playClick()
-        window.location.href = 'mailto:mahirdyan30@gmail.com?subject=Project%20Inquiry&body=Hi%20Mahir,%0A%0AI%20would%20like%20to%20discuss...'
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current)
+      }
     }
+  }, [])
 
-    return (
-        <section id="contact" className="py-20 md:py-24 relative overflow-hidden">
-            {/* Background */}
-            <div className="absolute inset-0 bg-gradient-to-b from-background via-card/30 to-background pointer-events-none" />
+  const handleCopyEmail = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(SITE_IDENTITY.email)
+      } else {
+        const input = document.createElement('textarea')
+        input.value = SITE_IDENTITY.email
+        input.setAttribute('readonly', '')
+        input.style.position = 'fixed'
+        input.style.opacity = '0'
+        document.body.appendChild(input)
+        input.select()
+        document.execCommand('copy')
+        document.body.removeChild(input)
+      }
+      setCopied(true)
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current)
+      }
+      timerRef.current = window.setTimeout(() => {
+        setCopied(false)
+      }, 2400)
+    } catch {
+      setCopied(false)
+    }
+  }
 
-            <div className="container mx-auto px-4 sm:px-6 relative z-10">
-                <ScrollAnimation className="text-center mb-12 md:mb-16">
-                    <h2 className="section-title">Let's Connect</h2>
-                    <p className="mt-8 text-muted-foreground max-w-2xl mx-auto text-sm md:text-lg">
-                        Open to collaboration on robotics, AI, and web development projects
-                    </p>
-                </ScrollAnimation>
+  const profileCards = SITE_IDENTITY.profiles.filter(
+    (profile): profile is ProfileLink & { id: Exclude<ProfileLink['id'], 'email'> } =>
+      profile.id !== 'email',
+  )
 
-                <div className="max-w-2xl mx-auto">
-                    {/* Contact Info Cards */}
-                    <ScrollAnimation delay={0.1} className="space-y-3 mb-8">
-                        {contactInfo.map((item, index) => (
-                            <div key={index}>
-                                {item.href ? (
-                                    <a
-                                        href={item.href}
-                                        target={item.href.startsWith('http') ? '_blank' : undefined}
-                                        rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                                        className="flex items-center gap-3 p-3 md:p-4 rounded-xl bg-card/60 border border-border hover:border-primary/30 transition-colors group"
-                                    >
-                                        <div className="p-2 md:p-2.5 rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                                            <item.icon className="h-4 w-4 md:h-5 md:w-5" />
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-xs text-muted-foreground">{item.label}</p>
-                                            <p className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">
-                                                {item.value}
-                                            </p>
-                                        </div>
-                                        <ExternalLink className="h-3.5 w-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-                                    </a>
-                                ) : (
-                                    <div className="flex items-center gap-3 p-3 md:p-4 rounded-xl bg-card/60 border border-border">
-                                        <div className="p-2 md:p-2.5 rounded-lg bg-primary/10 text-primary">
-                                            <item.icon className="h-4 w-4 md:h-5 md:w-5" />
-                                        </div>
-                                        <div>
-                                            <p className="text-xs text-muted-foreground">{item.label}</p>
-                                            <p className="text-sm font-medium text-foreground">{item.value}</p>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        ))}
-                    </ScrollAnimation>
+  return (
+    <section
+      id="contact"
+      className="relative scroll-mt-24 border-t border-dashed border-white/10 py-24 sm:py-32"
+    >
+      <div className="mx-auto w-full max-w-6xl px-6 sm:px-10">
+        <div data-reveal="">
+          <p className="label-mono text-white/50">
+            <span className="text-(--accent)">09</span> / Contact
+          </p>
+          <h2 className="headline mt-3 text-3xl text-white sm:text-5xl">
+            Get In Touch
+          </h2>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/60 sm:text-base">
+            Open to collaborations in robotics, computer vision, AI engineering, and
+            full-stack software development.
+          </p>
+        </div>
 
-                    {/* Send Message Button */}
-                    <ScrollAnimation delay={0.2} className="text-center">
-                        <motion.button
-                            onClick={handleSendMessage}
-                            className="w-full max-w-md py-4 px-8 bg-primary text-primary-foreground font-semibold rounded-xl flex items-center justify-center gap-3 hover:bg-primary/90 transition-all shadow-lg hover:shadow-primary/25 mx-auto"
-                            whileHover={{ scale: 1.02 }}
-                            whileTap={{ scale: 0.98 }}
-                        >
-                            <Send className="h-5 w-5" />
-                            Send Message
-                        </motion.button>
-                        <p className="text-xs text-muted-foreground mt-3">
-                            Opens your default email client
-                        </p>
-                    </ScrollAnimation>
-                </div>
+        {/* Primary Email + Location Obsidian Hub */}
+        <div
+          data-glass="true"
+          data-reveal=""
+          className="relative mt-12 overflow-hidden rounded-3xl border border-white/15 bg-white/[0.04] p-6 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_28px_60px_-28px_rgba(0,0,0,0.8)] sm:p-8 lg:p-10"
+        >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent"
+          />
+
+          <div className="relative z-[2] flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-white/70">
+                <MapPin className="size-3.5 text-(--accent)" aria-hidden="true" />
+                <span>{SITE_IDENTITY.location}</span>
+              </div>
+
+              <div>
+                <p className="label-mono text-white/45">Direct Email</p>
+                <a
+                  href={`mailto:${SITE_IDENTITY.email}`}
+                  className="mt-1.5 inline-block break-all font-display text-xl font-light tracking-tight text-white transition-colors hover:text-(--accent) sm:text-2xl lg:text-3xl"
+                >
+                  {SITE_IDENTITY.email}
+                </a>
+              </div>
             </div>
-        </section>
-    )
+
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={`mailto:${SITE_IDENTITY.email}?subject=Collaboration%20Inquiry`}
+                className="inline-flex items-center gap-2 rounded-full border border-(--accent)/50 bg-(--accent)/15 px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-white transition-all duration-200 hover:border-(--accent)/80 hover:bg-(--accent)/25"
+              >
+                <Mail className="size-4" aria-hidden="true" />
+                <span>Send Email</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                aria-live="polite"
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-white/85 transition-colors hover:border-white/30 hover:bg-white/[0.1] hover:text-white"
+              >
+                {copied ? (
+                  <>
+                    <Check className="size-4 text-[#4ade80]" aria-hidden="true" />
+                    <span className="text-[#4ade80]">Copied to clipboard</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="size-4 text-white/65" aria-hidden="true" />
+                    <span>Copy Address</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Verified Profile Cards */}
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {profileCards.map((profile, idx) => {
+            const meta = PROFILE_VISUALS[profile.id]
+            const Icon = meta.icon
+
+            return (
+              <a
+                key={profile.id}
+                href={profile.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-glass="true"
+                data-reveal=""
+                style={
+                  {
+                    '--reveal-delay': `${idx * 0.04}s`,
+                  } as React.CSSProperties
+                }
+                className="group relative flex items-center justify-between gap-4 overflow-hidden rounded-3xl border border-white/15 bg-white/[0.04] p-5 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_20px_50px_-24px_rgba(0,0,0,0.7)] transition-[transform,border-color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.07] motion-reduce:hover:translate-y-0"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-75"
+                  style={{
+                    background: `linear-gradient(90deg, transparent 10%, ${meta.accent} 50%, transparent 90%)`,
+                  }}
+                />
+
+                <div className="relative z-[2] flex min-w-0 items-center gap-4">
+                  <span
+                    className="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl border border-white/12 bg-white/[0.05] text-white/80 transition-colors group-hover:border-white/25 group-hover:text-white"
+                    style={{
+                      boxShadow: `0 0 24px -10px ${meta.accent}`,
+                    }}
+                  >
+                    <Icon className="size-4" aria-hidden="true" />
+                  </span>
+
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-display text-sm font-light tracking-tight text-white sm:text-base">
+                        {profile.label}
+                      </h3>
+                      <span className="truncate font-mono text-[11px] text-white/45">
+                        {profile.handle}
+                      </span>
+                    </div>
+                    <p className="mt-1 truncate text-xs text-white/55">{meta.subtitle}</p>
+                  </div>
+                </div>
+
+                <ArrowUpRight
+                  className="relative z-[2] size-4 shrink-0 text-white/50 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
+                  aria-hidden="true"
+                />
+              </a>
+            )
+          })}
+        </div>
+      </div>
+    </section>
+  )
 }

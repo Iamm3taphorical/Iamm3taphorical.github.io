@@ -1,72 +1,179 @@
-'use client'
+import type { CSSProperties } from "react";
+import {
+  ArrowUpRight,
+  Award,
+  Code2,
+  Github,
+  GraduationCap,
+  Linkedin,
+  Mail,
+  MapPin,
+  Terminal,
+  Users,
+} from "lucide-react";
+import {
+  ABOUT_PARAGRAPHS,
+  EDUCATION,
+  SITE_IDENTITY,
+  type ProfileLink,
+} from "@/lib/portfolio-data";
+import { VisitorCounter } from "@/components/ui/visitor-counter";
 
-import { useState, useEffect } from 'react'
-import { ScrollAnimation } from '@/components/ui/scroll-animation'
-import { motion } from 'framer-motion'
-import { Eye } from 'lucide-react'
+const PROFILE_ICONS: Record<ProfileLink["id"], typeof Github> = {
+  linkedin: Linkedin,
+  github: Github,
+  codeforces: Code2,
+  leetcode: Terminal,
+  hackerrank: Award,
+  bucc: Users,
+  email: Mail,
+};
 
 export function AboutSection() {
-    const [pageViews, setPageViews] = useState<number>(0)
+  const currentEducation = EDUCATION.find((item) => item.current) ?? EDUCATION[0];
 
-    useEffect(() => {
-        // Simple page view counter using localStorage
-        const storedViews = localStorage.getItem('portfolio_views')
-        const currentViews = storedViews ? parseInt(storedViews, 10) : 168 // Start from 168 (previous count)
-        const newViews = currentViews + 1
-        localStorage.setItem('portfolio_views', newViews.toString())
-        setPageViews(newViews)
-    }, [])
+  return (
+    <section
+      id="about"
+      className="relative border-t border-dashed border-white/10 py-24 sm:py-32"
+    >
+      <div className="mx-auto max-w-6xl px-6 sm:px-10">
+        <div data-reveal="" className="mb-12 sm:mb-16">
+          <p className="label-mono text-white/50">
+            <span className="text-[var(--accent)]">01</span> / About
+          </p>
+          <h2 className="headline mt-3 text-3xl text-white sm:text-5xl">
+            About Me
+          </h2>
+        </div>
 
-    return (
-        <section id="about" className="py-20 md:py-24 relative overflow-hidden">
-            {/* Background */}
-            <div className="absolute inset-0 bg-gradient-to-b from-card/30 via-background to-card/30 pointer-events-none" />
-
-            <div className="container mx-auto px-4 sm:px-6 relative z-10">
-                <ScrollAnimation className="text-center mb-12 md:mb-16">
-                    <h2 className="section-title">About Me</h2>
-                </ScrollAnimation>
-
-                {/* Bio */}
-                <ScrollAnimation delay={0.1} className="max-w-3xl mx-auto text-base md:text-lg leading-relaxed text-muted-foreground space-y-4 text-center mb-12">
-                    <p>
-                        I'm a <span className="text-primary font-semibold">Computer Science & Engineering student</span> at BRAC University (Dhaka, Bangladesh), passionate about <span className="text-primary font-semibold">software development</span>, <span className="text-primary font-semibold">robotics</span>, <span className="text-primary font-semibold">automation</span>, and <span className="text-primary font-semibold">AI-driven solutions</span>.
-                    </p>
-                    <p>
-                        I design algorithms, build full-stack products, and integrate machine vision, control systems, and intelligent pipelines into real-world platforms. My approach centers on clarity, modularity, collaboration, and long-term scalability.
-                    </p>
-                </ScrollAnimation>
-
-                {/* Page Views Counter */}
-                <ScrollAnimation delay={0.2}>
-                    <motion.div
-                        className="flex justify-center"
-                        whileHover={{ scale: 1.05 }}
-                    >
-                        <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-primary/10 border border-primary/20">
-                            <Eye className="h-5 w-5 text-primary" />
-                            <span className="text-muted-foreground">Portfolio Views:</span>
-                            <span className="text-xl font-bold text-primary">{pageViews.toLocaleString()}</span>
-                        </div>
-                    </motion.div>
-                </ScrollAnimation>
-
-                {/* Quick Links to GitHub */}
-                <ScrollAnimation delay={0.3} className="mt-8 text-center">
-                    <p className="text-sm text-muted-foreground">
-                        Check out my work on{' '}
-                        <a
-                            href="https://github.com/Iamm3taphorical"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-primary hover:underline font-medium"
-                        >
-                            GitHub
-                        </a>
-                        {' '}for more projects and contributions.
-                    </p>
-                </ScrollAnimation>
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+          <div
+            data-reveal="left"
+            className="flex flex-col justify-between gap-8 lg:col-span-7"
+          >
+            <div className="space-y-5">
+              {ABOUT_PARAGRAPHS.map((paragraph, index) => (
+                <p
+                  key={paragraph}
+                  className={
+                    index === 0
+                      ? "text-base leading-relaxed text-white/90 sm:text-lg"
+                      : "text-base leading-relaxed text-white/65 sm:text-[17px]"
+                  }
+                >
+                  {paragraph}
+                </p>
+              ))}
             </div>
-        </section>
-    )
+
+            <div>
+              <p className="label-mono mb-3.5 text-white/45">
+                Verified Profiles
+              </p>
+              <div className="flex flex-wrap gap-2.5">
+                {SITE_IDENTITY.profiles.map((profile) => {
+                  const Icon = PROFILE_ICONS[profile.id];
+                  const isExternal = profile.url.startsWith("http");
+
+                  return (
+                    <a
+                      key={profile.id}
+                      href={profile.url}
+                      target={isExternal ? "_blank" : undefined}
+                      rel={isExternal ? "noopener noreferrer" : undefined}
+                      className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs text-white/80 backdrop-blur-md transition-[border-color,background-color,color,transform] duration-300 hover:-translate-y-0.5 hover:border-white/30 hover:bg-white/[0.09] hover:text-white"
+                    >
+                      <Icon
+                        aria-hidden="true"
+                        className="size-3.5 text-[var(--accent)] transition-transform duration-300 group-hover:scale-110"
+                      />
+                      <span>{profile.label}</span>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="size-3 text-white/40 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white/80"
+                      />
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div
+            data-reveal="right"
+            style={{ "--reveal-delay": "0.1s" } as CSSProperties}
+            className="flex flex-col gap-5 lg:col-span-5"
+          >
+            <VisitorCounter />
+
+            <div
+              data-glass="true"
+              className="relative overflow-hidden rounded-3xl border border-white/15 bg-white/[0.04] p-6 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_20px_50px_-24px_rgba(0,0,0,0.7)] sm:p-7"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent"
+              />
+
+              <p className="label-mono text-white/55">Academic & Base</p>
+
+              <dl className="mt-5 divide-y divide-dashed divide-white/10 text-sm">
+                <div className="pb-4">
+                  <dt className="label-mono flex items-center gap-2 text-white/45">
+                    <GraduationCap
+                      aria-hidden="true"
+                      className="size-3.5 text-[var(--accent)]"
+                    />
+                    Degree
+                  </dt>
+                  <dd className="mt-1.5 font-medium text-white/90">
+                    {currentEducation.degree}
+                  </dd>
+                  <dd className="mt-1 font-mono text-xs text-white/50">
+                    {currentEducation.period}
+                  </dd>
+                </div>
+
+                <div className="py-4">
+                  <dt className="label-mono text-white/45">Affiliation</dt>
+                  <dd className="mt-1.5 font-medium text-white/90">
+                    {currentEducation.url ? (
+                      <a
+                        href={currentEducation.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
+                      >
+                        <span>{currentEducation.institution}</span>
+                        <ArrowUpRight
+                          aria-hidden="true"
+                          className="size-3.5 text-white/50"
+                        />
+                      </a>
+                    ) : (
+                      currentEducation.institution
+                    )}
+                  </dd>
+                </div>
+
+                <div className="pt-4">
+                  <dt className="label-mono flex items-center gap-2 text-white/45">
+                    <MapPin
+                      aria-hidden="true"
+                      className="size-3.5 text-[var(--accent)]"
+                    />
+                    Location
+                  </dt>
+                  <dd className="mt-1.5 font-medium text-white/90">
+                    {SITE_IDENTITY.location}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 }

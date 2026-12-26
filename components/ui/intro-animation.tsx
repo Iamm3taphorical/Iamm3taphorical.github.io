@@ -1,224 +1,252 @@
-"use client"
+"use client";
 
-import { useState, useEffect, useCallback } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { cn } from "@/lib/utils"
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface IntroAnimationProps {
-    children: React.ReactNode
-    className?: string
+  children: React.ReactNode;
 }
 
-// Typewriter text sequences
-const codeSequences = [
-    { text: 'System.out.println("', delay: 0 },
-    { text: 'Hello World!', delay: 800, isHighlight: true },
-    { text: '");', delay: 1800 },
-]
+const PREFIX_TEXT = 'System.out.println("';
+const HIGHLIGHT_TEXT = "Hello World!";
+const SUFFIX_TEXT = '");';
+const FULL_TEXT = `${PREFIX_TEXT}${HIGHLIGHT_TEXT}${SUFFIX_TEXT}`;
 
-const INTRO_DURATION = 3500 // Total intro duration
-const SESSION_KEY = 'portfolio_intro_shown'
+const PREFIX_LEN = PREFIX_TEXT.length;
+const HIGHLIGHT_END = PREFIX_LEN + HIGHLIGHT_TEXT.length;
 
-export function IntroAnimation({ children, className }: IntroAnimationProps) {
-    const [showIntro, setShowIntro] = useState(true)
-    const [displayedText, setDisplayedText] = useState('')
-    const [currentSequence, setCurrentSequence] = useState(0)
-    const [charIndex, setCharIndex] = useState(0)
-    const [isTyping, setIsTyping] = useState(false)
-    const [isFadingOut, setIsFadingOut] = useState(false)
+const INITIAL_DELAY_MS = 110;
+const CHAR_INTERVAL_MS = 30;
+const POST_TYPE_BEAT_MS = 400;
+const DISSOLVE_DURATION_MS = 520;
+const SKIP_DISSOLVE_MS = 280;
 
-    // Check if intro was already shown this session
-    useEffect(() => {
-        if (typeof window === 'undefined') return
+type IntroPhase = "typing" | "beat" | "dissolving" | "done";
 
-        // Check for reduced motion preference
-        const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+export function IntroAnimation({ children }: IntroAnimationProps) {
+  const [phase, setPhase] = useState<IntroPhase>("typing");
+  const [charCount, setCharCount] = useState(0);
+  const [isSkipping, setIsSkipping] = useState(false);
 
-        // Check sessionStorage
-        const introShown = sessionStorage.getItem(SESSION_KEY)
+  const dispatchedRef = useRef(false);
+  const phaseRef = useRef<IntroPhase>("typing");
 
-        if (introShown || prefersReducedMotion) {
-            setShowIntro(false)
-            return
-        }
+  const dispatchDone = useCallback(() => {
+    if (dispatchedRef.current || typeof window === "undefined") return;
+    dispatchedRef.current = true;
+    window.dispatchEvent(new CustomEvent("portfolio:intro-done"));
+  }, []);
 
-        // Mark as shown for this session
-        sessionStorage.setItem(SESSION_KEY, 'true')
-        setIsTyping(true)
-    }, [])
+  const beginDissolve = useCallback(
+    (fast = false) => {
+      if (phaseRef.current === "dissolving" || phaseRef.current === "done") {
+        return;
+      }
+      phaseRef.current = "dissolving";
+      setIsSkipping(fast);
+      setPhase("dissolving");
+      dispatchDone();
+    },
+    [dispatchDone]
+  );
 
-    // Typewriter effect
-    useEffect(() => {
-        if (!isTyping || currentSequence >= codeSequences.length) return
+  useEffect(() => {
+    if (typeof window === "undefined") return;
 
-        const sequence = codeSequences[currentSequence]
-        const text = sequence.text
+    const prefersReducedMotion =
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
-        // Wait for initial delay
-        const startDelay = currentSequence === 0 ? 500 : 100
+    if (prefersReducedMotion) {
+      const reducedTimer = window.setTimeout(() => {
+        phaseRef.current = "done";
+        dispatchDone();
+        setPhase("done");
+      }, 0);
 
-        const delayTimer = setTimeout(() => {
-            if (charIndex < text.length) {
-                const typeTimer = setTimeout(() => {
-                    setDisplayedText(prev => prev + text[charIndex])
-                    setCharIndex(prev => prev + 1)
-                }, 50 + Math.random() * 30) // Vary typing speed slightly
-
-                return () => clearTimeout(typeTimer)
-            } else {
-                // Move to next sequence
-                setCurrentSequence(prev => prev + 1)
-                setCharIndex(0)
-            }
-        }, charIndex === 0 ? startDelay : 0)
-
-        return () => clearTimeout(delayTimer)
-    }, [isTyping, currentSequence, charIndex])
-
-    // Fade out after typing completes
-    useEffect(() => {
-        if (currentSequence >= codeSequences.length && !isFadingOut) {
-            const fadeTimer = setTimeout(() => {
-                setIsFadingOut(true)
-            }, 800) // Pause after typing completes
-
-            const hideTimer = setTimeout(() => {
-                setShowIntro(false)
-            }, INTRO_DURATION)
-
-            return () => {
-                clearTimeout(fadeTimer)
-                clearTimeout(hideTimer)
-            }
-        }
-    }, [currentSequence, isFadingOut])
-
-    // Skip intro on click/keypress
-    const skipIntro = useCallback(() => {
-        setIsFadingOut(true)
-        setTimeout(() => setShowIntro(false), 300)
-    }, [])
-
-    useEffect(() => {
-        if (!showIntro) return
-
-        const handleSkip = (e: KeyboardEvent | MouseEvent) => {
-            if (e.type === 'keydown' && (e as KeyboardEvent).key === 'Escape') {
-                skipIntro()
-            }
-        }
-
-        window.addEventListener('keydown', handleSkip)
-        return () => window.removeEventListener('keydown', handleSkip)
-    }, [showIntro, skipIntro])
-
-    if (!showIntro) {
-        return <>{children}</>
+      return () => {
+        window.clearTimeout(reducedTimer);
+      };
     }
 
-    // Render highlighted portions
-    const renderText = () => {
-        // Build up the complete typed text with highlighting
-        let fullText = ''
-        let highlightStart = -1
-        let highlightEnd = -1
+    let typeTimer: number | undefined;
+    let beatTimer: number | undefined;
+    let index = 0;
 
-        for (let i = 0; i <= currentSequence && i < codeSequences.length; i++) {
-            const seq = codeSequences[i]
-            const textToAdd = i === currentSequence
-                ? seq.text.substring(0, charIndex)
-                : seq.text
-
-            if (seq.isHighlight) {
-                highlightStart = fullText.length
-                highlightEnd = highlightStart + textToAdd.length
-            }
-            fullText += textToAdd
+    const startTimer = window.setTimeout(() => {
+      const step = () => {
+        if (phaseRef.current === "dissolving" || phaseRef.current === "done") {
+          return;
         }
+        index += 1;
+        setCharCount(index);
 
-        if (highlightStart >= 0 && highlightEnd > highlightStart) {
-            return (
-                <>
-                    <span className="text-muted-foreground">{fullText.substring(0, highlightStart)}</span>
-                    <span className="text-primary font-bold">{fullText.substring(highlightStart, highlightEnd)}</span>
-                    <span className="text-muted-foreground">{fullText.substring(highlightEnd)}</span>
-                </>
-            )
+        if (index < FULL_TEXT.length) {
+          typeTimer = window.setTimeout(step, CHAR_INTERVAL_MS);
+        } else {
+          phaseRef.current = "beat";
+          setPhase("beat");
+          beatTimer = window.setTimeout(() => {
+            beginDissolve(false);
+          }, POST_TYPE_BEAT_MS);
         }
+      };
 
-        return <span className="text-muted-foreground">{fullText}</span>
-    }
+      step();
+    }, INITIAL_DELAY_MS);
 
-    return (
-        <>
-            <AnimatePresence mode="wait">
-                {showIntro && (
-                    <motion.div
-                        key="intro"
-                        className={cn(
-                            "fixed inset-0 z-[100] flex items-center justify-center bg-background cursor-pointer",
-                            className
-                        )}
-                        initial={{ opacity: 1 }}
-                        animate={{ opacity: isFadingOut ? 0 : 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.5, ease: "easeInOut" }}
-                        onClick={skipIntro}
-                    >
-                        {/* Code display */}
-                        <div className="relative">
-                            {/* Terminal-style container */}
-                            <motion.div
-                                className="px-8 py-6 rounded-xl bg-card/80 backdrop-blur-md border border-border/50 shadow-2xl"
-                                initial={{ scale: 0.9, opacity: 0 }}
-                                animate={{ scale: 1, opacity: 1 }}
-                                transition={{ duration: 0.4 }}
-                            >
-                                {/* Terminal header */}
-                                <div className="flex items-center gap-2 mb-4 pb-3 border-b border-border/30">
-                                    <div className="w-3 h-3 rounded-full bg-red-500/80" />
-                                    <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
-                                    <div className="w-3 h-3 rounded-full bg-green-500/80" />
-                                    <span className="ml-4 text-xs text-muted-foreground font-mono">
-                                        portfolio.java
-                                    </span>
-                                </div>
+    return () => {
+      if (startTimer !== undefined) window.clearTimeout(startTimer);
+      if (typeTimer !== undefined) window.clearTimeout(typeTimer);
+      if (beatTimer !== undefined) window.clearTimeout(beatTimer);
+    };
+  }, [beginDissolve, dispatchDone]);
 
-                                {/* Code text */}
-                                <div className="font-mono text-lg sm:text-xl md:text-2xl lg:text-3xl">
-                                    {renderText()}
-                                    <motion.span
-                                        className="inline-block w-[2px] h-[1.2em] bg-primary ml-[2px] align-middle"
-                                        animate={{ opacity: [1, 0] }}
-                                        transition={{ duration: 0.6, repeat: Infinity, repeatType: "reverse" }}
-                                    />
-                                </div>
-                            </motion.div>
+  useEffect(() => {
+    if (phase !== "dissolving") return;
 
-                            {/* Skip hint */}
-                            <motion.p
-                                className="text-center mt-6 text-xs text-muted-foreground/60"
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                transition={{ delay: 1.5 }}
-                            >
-                                Click anywhere or press ESC to skip
-                            </motion.p>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+    const duration = isSkipping ? SKIP_DISSOLVE_MS : DISSOLVE_DURATION_MS;
+    const finishTimer = window.setTimeout(() => {
+      phaseRef.current = "done";
+      setPhase("done");
+    }, duration);
 
-            {/* Main content - always rendered but hidden during intro */}
-            <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: showIntro ? 0 : 1 }}
-                transition={{ duration: 0.5, delay: 0.1 }}
-            >
-                {children}
-            </motion.div>
-        </>
-    )
+    return () => window.clearTimeout(finishTimer);
+  }, [phase, isSkipping]);
+
+  useEffect(() => {
+    if (phase === "done") return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        beginDissolve(true);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [phase, beginDissolve]);
+
+  const visiblePrefix = FULL_TEXT.slice(0, Math.min(charCount, PREFIX_LEN));
+  const visibleHighlight =
+    charCount > PREFIX_LEN
+      ? FULL_TEXT.slice(PREFIX_LEN, Math.min(charCount, HIGHLIGHT_END))
+      : "";
+  const visibleSuffix =
+    charCount > HIGHLIGHT_END ? FULL_TEXT.slice(HIGHLIGHT_END, charCount) : "";
+
+  const isDissolving = phase === "dissolving";
+
+  return (
+    <>
+      {phase !== "done" && (
+        <div
+          role="presentation"
+          aria-hidden={isDissolving}
+          onClick={() => beginDissolve(true)}
+          style={{
+            transitionDuration: `${isSkipping ? SKIP_DISSOLVE_MS : DISSOLVE_DURATION_MS}ms`,
+          }}
+          className={`fixed inset-0 z-[100] flex cursor-pointer select-none flex-col items-center justify-center bg-[#06060a] px-4 transition-[opacity,transform] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            isDissolving
+              ? "pointer-events-none scale-[1.018] opacity-0"
+              : "opacity-100"
+          }`}
+        >
+          {/* Ambient subtle backdrop glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden"
+          >
+            <div
+              className="absolute left-1/2 top-1/2 h-72 w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-35 blur-3xl"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(56,189,248,0.18) 0%, rgba(165,180,252,0.12) 45%, transparent 72%)",
+              }}
+            />
+          </div>
+
+          {/* Minimal .glass terminal */}
+          <div className="glass relative w-full max-w-xl overflow-hidden rounded-2xl px-4 py-4 sm:px-8 sm:py-6">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent"
+            />
+
+            {/* Terminal header */}
+            <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2">
+                <span className="size-2.5 rounded-full bg-[#ff4d5e]/75" />
+                <span className="size-2.5 rounded-full bg-[#ffd84d]/75" />
+                <span className="size-2.5 rounded-full bg-[#4ade80]/75" />
+                <span className="ml-2 font-mono text-[11px] uppercase tracking-[0.22em] text-white/45">
+                  portfolio.java
+                </span>
+              </div>
+              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/30">
+                main
+              </span>
+            </div>
+
+            {/* Typed Java statement */}
+            <div className="overflow-x-auto py-1 font-mono text-[13px] tracking-tight whitespace-nowrap sm:text-xl md:text-2xl">
+              <span className="text-white/55">{visiblePrefix}</span>
+              {visibleHighlight && (
+                <span className="bg-gradient-to-r from-[#38bdf8] via-[#a5b4fc] to-[#38bdf8] bg-clip-text font-medium text-transparent drop-shadow-[0_0_12px_rgba(56,189,248,0.4)]">
+                  {visibleHighlight}
+                </span>
+              )}
+              <span className="text-white/55">{visibleSuffix}</span>
+              <span
+                aria-hidden="true"
+                className="ml-0.5 inline-block h-[1.15em] w-[2px] -translate-y-[1px] bg-[#38bdf8] align-middle shadow-[0_0_10px_#38bdf8] animate-pulse"
+              />
+            </div>
+
+            {/* Terminal-level optical light sweep */}
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-y-0 -left-1/3 w-2/5 skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                isDissolving ? "translate-x-[420%]" : "-translate-x-full"
+              }`}
+            />
+          </div>
+
+          <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.26em] text-white/35">
+            Click or press Esc to skip
+          </p>
+
+          {/* Full-width horizontal optical sweep */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 top-1/2 h-24 -translate-y-1/2 overflow-hidden transition-opacity duration-300 ${
+              isDissolving ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            <div
+              style={{
+                background:
+                  "linear-gradient(90deg, transparent 0%, rgba(56,189,248,0.42) 34%, rgba(255,255,255,0.5) 50%, rgba(165,180,252,0.42) 66%, transparent 100%)",
+              }}
+              className={`h-full w-1/2 blur-md transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                isDissolving ? "translate-x-[260%]" : "-translate-x-full"
+              }`}
+            />
+            <div
+              style={{
+                background:
+                  "linear-gradient(90deg, transparent 0%, #38bdf8 28%, #ffffff 50%, #a5b4fc 72%, transparent 100%)",
+              }}
+              className={`absolute inset-y-1/2 h-[2px] w-2/3 -translate-y-1/2 shadow-[0_0_24px_rgba(255,255,255,0.9)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                isDissolving ? "translate-x-[240%]" : "-translate-x-full"
+              }`}
+            />
+          </div>
+        </div>
+      )}
+
+      {children}
+    </>
+  );
 }
 
-export default IntroAnimation
+export default IntroAnimation;
