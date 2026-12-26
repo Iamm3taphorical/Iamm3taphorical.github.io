@@ -447,6 +447,90 @@ body {
   transform-style: preserve-3d;
 }
 
+.experience-card-content {
+  transform: translate3d(0, 0, 18px);
+  transform-style: preserve-3d;
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.experience-card-lens {
+  position: absolute;
+  z-index: 0;
+  top: -2.75rem;
+  right: -1.75rem;
+  width: clamp(7.5rem, 22vw, 10.5rem);
+  aspect-ratio: 1;
+  opacity: 0.36;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  transition: opacity 500ms ease;
+}
+
+.experience-card-lens__layer {
+  position: absolute;
+  aspect-ratio: 1;
+  border: 1px solid
+    color-mix(in oklab, var(--card-accent) 34%, var(--border-glass));
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 32% 26%,
+      color-mix(in oklab, var(--card-accent) 24%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      140deg,
+      color-mix(in oklab, var(--glass-rim-a) 12%, transparent),
+      color-mix(in oklab, var(--glass-rim-b) 12%, transparent)
+    );
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 18%, transparent),
+    0 12px 28px -24px var(--card-accent);
+  transform: translate3d(0, 0, var(--lens-depth, 12px));
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.experience-card-lens__layer--outer {
+  top: 0;
+  right: 0;
+  width: 100%;
+  --lens-depth: 8px;
+}
+
+.experience-card-lens__layer--middle {
+  top: 9%;
+  right: 9%;
+  width: 82%;
+  --lens-depth: 20px;
+}
+
+.experience-card-lens__layer--inner {
+  top: 18%;
+  right: 18%;
+  width: 64%;
+  --lens-depth: 32px;
+}
+
+.experience-card-lens__core {
+  position: absolute;
+  top: 33%;
+  right: 33%;
+  display: grid;
+  width: 2.5rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid
+    color-mix(in oklab, var(--card-accent) 38%, var(--border-glass));
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--surface-glass) 78%, var(--card-accent));
+  color: var(--card-accent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 34%, transparent),
+    0 8px 22px -15px var(--card-accent);
+  transform: translate3d(0, 0, 46px);
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .experience-prism-sheen {
   position: absolute;
   z-index: 0;
@@ -546,9 +630,45 @@ html[data-js] [data-reveal="right"][data-revealed] {
     animation: experience-prism-sheen 0.9s ease-out
       calc(var(--reveal-delay, 0s) + 0.12s) both;
   }
+}
 
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   #experience article[data-prism-card="experience"]:hover {
-    transform: perspective(1100px) translateY(-3px) rotateX(1deg);
+    transform: perspective(1100px)
+      rotate3d(1, 1, 0, 3deg)
+      translate3d(0, -4px, 8px);
+  }
+
+  #experience article[data-prism-card="experience"]:hover .experience-card-content {
+    transform: translate3d(0, 0, 30px);
+  }
+
+  #experience article[data-prism-card="experience"]:hover .experience-card-lens {
+    opacity: 0.58;
+  }
+
+  #experience
+    article[data-prism-card="experience"]:hover
+    .experience-card-lens__layer--outer {
+    transform: translate3d(-2px, 2px, 20px);
+  }
+
+  #experience
+    article[data-prism-card="experience"]:hover
+    .experience-card-lens__layer--middle {
+    transform: translate3d(3px, -3px, 34px);
+  }
+
+  #experience
+    article[data-prism-card="experience"]:hover
+    .experience-card-lens__layer--inner {
+    transform: translate3d(-4px, 4px, 48px);
+  }
+
+  #experience
+    article[data-prism-card="experience"]:hover
+    .experience-card-lens__core {
+    transform: translate3d(0, 0, 60px);
   }
 }
 
@@ -559,6 +679,13 @@ html[data-js] [data-reveal="right"][data-revealed] {
 
   .experience-prism-sheen::before {
     animation: none !important;
+  }
+
+  .experience-card-content,
+  .experience-card-lens__layer,
+  .experience-card-lens__core {
+    transform: none;
+    transition: none;
   }
 
   [data-scroll-fill] > span {
@@ -708,17 +835,35 @@ html[data-js] [data-reveal="right"][data-revealed] {
   0% {
     opacity: 0;
     transform: perspective(1100px) translateY(30px) rotateX(9deg) scale(0.965);
-    filter: blur(2px) saturate(0.82);
   }
   72% {
     opacity: 1;
     transform: perspective(1100px) translateY(-2px) rotateX(-0.5deg) scale(1.005);
-    filter: blur(0) saturate(1.08);
   }
   to {
     opacity: 1;
     transform: perspective(1100px) translateY(0) rotateX(0) scale(1);
-    filter: none;
+  }
+}
+
+@keyframes experience-card-scroll-arc {
+  from {
+    transform: perspective(1100px)
+      translate3d(var(--arc-from, 0px), 14px, 24px)
+      rotateX(3deg)
+      rotateY(var(--arc-from-rotate, 0deg));
+  }
+  50% {
+    transform: perspective(1100px)
+      translate3d(0, 0, 28px)
+      rotateX(0)
+      rotateY(0);
+  }
+  to {
+    transform: perspective(1100px)
+      translate3d(var(--arc-to, 0px), -10px, 24px)
+      rotateX(-2deg)
+      rotateY(var(--arc-to-rotate, 0deg));
   }
 }
 
@@ -793,6 +938,12 @@ html[data-js] [data-reveal="right"][data-revealed] {
 /* Scroll-linked depth animations with progressive enhancement fallback */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    #experience article[data-prism-card="experience"] .experience-card-content {
+      animation: linear both experience-card-scroll-arc;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+
     .backdrop-grid::before {
       animation: linear both depth-grid;
       animation-timeline: scroll(root);

@@ -59,6 +59,7 @@ const CATEGORY_META: Record<
     label: string;
     badgeClass: string;
     topGlowClass: string;
+    accentColor: string;
     icon: typeof Briefcase;
   }
 > = {
@@ -67,6 +68,7 @@ const CATEGORY_META: Record<
     badgeClass:
       "border-(--badge-emerald-border) bg-(--badge-emerald-bg) text-(--badge-emerald-text)",
     topGlowClass: "via-(--badge-emerald-border)",
+    accentColor: "var(--badge-emerald-text)",
     icon: Briefcase,
   },
   robotics: {
@@ -74,6 +76,7 @@ const CATEGORY_META: Record<
     badgeClass:
       "border-(--badge-sky-border) bg-(--badge-sky-bg) text-(--badge-sky-text)",
     topGlowClass: "via-(--badge-sky-border)",
+    accentColor: "var(--badge-sky-text)",
     icon: Cpu,
   },
   research: {
@@ -81,6 +84,7 @@ const CATEGORY_META: Record<
     badgeClass:
       "border-(--badge-indigo-border) bg-(--badge-indigo-bg) text-(--badge-indigo-text)",
     topGlowClass: "via-(--badge-indigo-border)",
+    accentColor: "var(--badge-indigo-text)",
     icon: FlaskConical,
   },
   leadership: {
@@ -88,6 +92,7 @@ const CATEGORY_META: Record<
     badgeClass:
       "border-(--badge-amber-border) bg-(--badge-amber-bg) text-(--badge-amber-text)",
     topGlowClass: "via-(--badge-amber-border)",
+    accentColor: "var(--badge-amber-text)",
     icon: Users,
   },
 };
@@ -102,22 +107,41 @@ function ExperienceCard({
   const meta = CATEGORY_META[experience.category];
   const Icon = meta.icon;
   const [leadBullet, ...extraBullets] = experience.bullets;
+  const arcFromRight = index % 2 === 0;
 
   return (
     <article
       data-reveal=""
       data-glass="true"
       data-prism-card="experience"
-      style={{ "--reveal-delay": `${Math.min(index * 0.04, 0.28)}s` } as CSSProperties}
-      className="group relative isolate flex h-full flex-col overflow-hidden rounded-3xl border border-(--border-glass) bg-(--surface-glass) p-6 shadow-(--shadow-card) backdrop-blur-xl transition-[border-color,background-color,transform] duration-300 hover:border-(--border-glass-hover) hover:bg-(--surface-glass-hover) sm:p-7"
+      style={
+        {
+          "--reveal-delay": `${Math.min(index * 0.04, 0.28)}s`,
+          "--card-accent": meta.accentColor,
+          "--arc-from": arcFromRight ? "8px" : "-8px",
+          "--arc-to": arcFromRight ? "-6px" : "6px",
+          "--arc-from-rotate": arcFromRight ? "-3deg" : "3deg",
+          "--arc-to-rotate": arcFromRight ? "3deg" : "-3deg",
+        } as CSSProperties
+      }
+      className="group experience-card relative isolate flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-(--border-glass) bg-(--surface-glass) p-6 shadow-(--shadow-card) backdrop-blur-xl transition-[border-color,background-color,transform,box-shadow] duration-500 hover:border-(--border-glass-hover) hover:bg-(--surface-glass-hover) sm:p-7"
     >
+      <div aria-hidden="true" className="experience-card-lens">
+        <span className="experience-card-lens__layer experience-card-lens__layer--outer" />
+        <span className="experience-card-lens__layer experience-card-lens__layer--middle" />
+        <span className="experience-card-lens__layer experience-card-lens__layer--inner" />
+        <span className="experience-card-lens__core">
+          <Icon className="size-4" />
+        </span>
+      </div>
+
       <span
         aria-hidden="true"
         className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent ${meta.topGlowClass} to-transparent`}
       />
       <span aria-hidden="true" className="experience-prism-sheen" />
 
-      <div className="relative z-10 flex flex-1 flex-col">
+      <div className="experience-card-content relative z-10 flex flex-1 flex-col">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] ${meta.badgeClass}`}

@@ -252,7 +252,7 @@ export const PRISM_RAYS: PrismRay[] = [
   },
   {
     id: "rd-executive",
-    label: "R&D Executive",
+    label: "R&D Senior Executive",
     color: "#c084fc",
     lightColor: "#7c3aed",
     href: "#experience",
@@ -266,7 +266,7 @@ export const MARQUEE_ROLES: string[] = [
   "Robotics & Controls",
   "AI Data Trainer",
   "QA Associate",
-  "R&D Executive",
+  "R&D Senior Executive",
   "IEEE Research Member",
   "Competitive Programmer",
   "System Builder",
