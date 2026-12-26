@@ -429,7 +429,7 @@ body {
   opacity: 1;
 }
 
-#experience article[data-prism-card="experience"] {
+#experience .experience-card-surface {
   background-image:
     linear-gradient(
       145deg,
@@ -445,6 +445,25 @@ body {
     var(--shadow-card),
     inset 0 0 0 1px color-mix(in oklab, var(--accent) 12%, transparent);
   transform-style: preserve-3d;
+}
+
+.experience-card-reveal {
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+.experience-card-reveal--right {
+  --arc-from: 28px;
+  --arc-to: -22px;
+  --arc-from-rotate: -10deg;
+  --arc-to-rotate: 8deg;
+}
+
+.experience-card-reveal--left {
+  --arc-from: -28px;
+  --arc-to: 22px;
+  --arc-from-rotate: 10deg;
+  --arc-to-rotate: -8deg;
 }
 
 .experience-card-content {
@@ -618,14 +637,14 @@ html[data-js] [data-reveal="right"][data-revealed] {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html[data-js] #experience article[data-prism-card="experience"][data-revealed] {
+  html[data-js] #experience article[data-reveal][data-revealed] {
     animation: experience-prism-reveal 0.95s
       cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s) backwards;
   }
 
   html[data-js]
     #experience
-    article[data-prism-card="experience"][data-revealed]
+    article[data-reveal][data-revealed]
     .experience-prism-sheen::before {
     animation: experience-prism-sheen 0.9s ease-out
       calc(var(--reveal-delay, 0s) + 0.12s) both;
@@ -633,40 +652,40 @@ html[data-js] [data-reveal="right"][data-revealed] {
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  #experience article[data-prism-card="experience"]:hover {
+  #experience .experience-card-surface:hover {
     transform: perspective(1100px)
       rotate3d(1, 1, 0, 3deg)
       translate3d(0, -4px, 8px);
   }
 
-  #experience article[data-prism-card="experience"]:hover .experience-card-content {
+  #experience .experience-card-surface:hover .experience-card-content {
     transform: translate3d(0, 0, 30px);
   }
 
-  #experience article[data-prism-card="experience"]:hover .experience-card-lens {
+  #experience .experience-card-surface:hover .experience-card-lens {
     opacity: 0.58;
   }
 
   #experience
-    article[data-prism-card="experience"]:hover
+    .experience-card-surface:hover
     .experience-card-lens__layer--outer {
     transform: translate3d(-2px, 2px, 20px);
   }
 
   #experience
-    article[data-prism-card="experience"]:hover
+    .experience-card-surface:hover
     .experience-card-lens__layer--middle {
     transform: translate3d(3px, -3px, 34px);
   }
 
   #experience
-    article[data-prism-card="experience"]:hover
+    .experience-card-surface:hover
     .experience-card-lens__layer--inner {
     transform: translate3d(-4px, 4px, 48px);
   }
 
   #experience
-    article[data-prism-card="experience"]:hover
+    .experience-card-surface:hover
     .experience-card-lens__core {
     transform: translate3d(0, 0, 60px);
   }
@@ -848,22 +867,19 @@ html[data-js] [data-reveal="right"][data-revealed] {
 
 @keyframes experience-card-scroll-arc {
   from {
-    transform: perspective(1100px)
-      translate3d(var(--arc-from, 0px), 14px, 24px)
-      rotateX(3deg)
-      rotateY(var(--arc-from-rotate, 0deg));
+    translate: var(--arc-from, 28px) 1.75rem -34px;
+    rotate: y var(--arc-from-rotate, -10deg);
+    scale: 0.94;
   }
-  50% {
-    transform: perspective(1100px)
-      translate3d(0, 0, 28px)
-      rotateX(0)
-      rotateY(0);
+  45% {
+    translate: 0 0 10px;
+    rotate: y 0deg;
+    scale: 1;
   }
   to {
-    transform: perspective(1100px)
-      translate3d(var(--arc-to, 0px), -10px, 24px)
-      rotateX(-2deg)
-      rotateY(var(--arc-to-rotate, 0deg));
+    translate: var(--arc-to, -22px) -1rem -24px;
+    rotate: y var(--arc-to-rotate, 8deg);
+    scale: 0.96;
   }
 }
 
@@ -884,6 +900,15 @@ html[data-js] [data-reveal="right"][data-revealed] {
 @keyframes depth-grid {
   to {
     translate: 0 -3000px;
+  }
+}
+
+@keyframes spectral-progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
 
@@ -936,9 +961,16 @@ html[data-js] [data-reveal="right"][data-revealed] {
 }
 
 /* Scroll-linked depth animations with progressive enhancement fallback */
+@supports (animation-timeline: scroll(root)) {
+  .spectral-progress {
+    animation: linear both spectral-progress-fill;
+    animation-timeline: scroll(root);
+  }
+}
+
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    #experience article[data-prism-card="experience"] .experience-card-content {
+    #experience .experience-card-surface {
       animation: linear both experience-card-scroll-arc;
       animation-timeline: view();
       animation-range: entry 0% exit 100%;
@@ -1007,6 +1039,27 @@ html[data-js] [data-reveal="right"][data-revealed] {
         animation-range: var(--deck-from) var(--deck-to);
       }
     }
+  }
+}
+
+@media (pointer: coarse) {
+  .backdrop-grid::before {
+    bottom: 0;
+    animation: none;
+  }
+
+  .experience-card-reveal--right {
+    --arc-from: 16px;
+    --arc-to: -12px;
+    --arc-from-rotate: -7deg;
+    --arc-to-rotate: 6deg;
+  }
+
+  .experience-card-reveal--left {
+    --arc-from: -16px;
+    --arc-to: 12px;
+    --arc-from-rotate: 7deg;
+    --arc-to-rotate: -6deg;
   }
 }
 

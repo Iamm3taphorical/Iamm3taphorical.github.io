@@ -1067,13 +1067,15 @@ export function PrismCanvas() {
     if (typeof window === "undefined") return;
     const host = hostRef.current;
     if (!host) return;
+    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+    const maxDpr = isCoarsePointer ? 1.25 : 2;
 
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
         alpha: true,
-        antialias: true,
-        powerPreference: "high-performance",
+        antialias: !isCoarsePointer,
+        powerPreference: isCoarsePointer ? "low-power" : "high-performance",
       });
     } catch {
       const id = window.requestAnimationFrame(() => {
@@ -1087,7 +1089,7 @@ export function PrismCanvas() {
     const disposables: { dispose: () => void }[] = [];
     const shaderUniformsTime: { value: number }[] = [];
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     renderer.setPixelRatio(dpr);
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1424,6 +1426,8 @@ export function PrismCanvas() {
     let activeElapsedMs = 0;
     let photonClockSec = 0;
     let lastTickMs = performance.now();
+    let lastRenderedMs = 0;
+    const frameIntervalMs = 1000 / (isCoarsePointer ? 30 : 60);
     let hasRevealed = false;
     let entryIntensitySmooth = 0;
     let scrollSmooth = 0;
@@ -1742,7 +1746,7 @@ export function PrismCanvas() {
       if (viewWidth === 0 || viewHeight === 0) return;
 
       const cssWidth = window.innerWidth;
-      const currentDpr = Math.min(window.devicePixelRatio || 1, 2);
+      const currentDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       renderer.setPixelRatio(currentDpr);
       renderer.setSize(viewWidth, viewHeight, false);
       photonMat.uniforms.uPixelRatio.value = currentDpr;
@@ -2049,6 +2053,11 @@ export function PrismCanvas() {
     };
 
     const renderFrame = (now: number) => {
+      if (lastRenderedMs && now - lastRenderedMs < frameIntervalMs) {
+        rafId = window.requestAnimationFrame(renderFrame);
+        return;
+      }
+      lastRenderedMs = now;
       const dt = Math.min(now - lastTickMs, 64);
       const dtSec = dt * 0.001;
       lastTickMs = now;
@@ -2177,6 +2186,7 @@ export function PrismCanvas() {
       const shouldRun = !prefersReducedMotion && !document.hidden && isInViewport;
       if (shouldRun && rafId === null) {
         lastTickMs = performance.now();
+        lastRenderedMs = 0;
         rafId = window.requestAnimationFrame(renderFrame);
       } else if (!shouldRun && rafId !== null) {
         window.cancelAnimationFrame(rafId);

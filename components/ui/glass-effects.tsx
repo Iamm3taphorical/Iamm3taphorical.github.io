@@ -65,6 +65,7 @@ export function GlassEffectsObserver() {
     };
 
     const handlePointerMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
       const nextGlass = findGlassTarget(event.target);
       if (!nextGlass) {
         if (activeGlass) {
@@ -123,12 +124,6 @@ export function GlassEffectsObserver() {
       updateGlassMetrics(nextGlass, touch.clientX, touch.clientY);
     };
 
-    const handleTouchMove = (event: TouchEvent) => {
-      if (!activeGlass || event.touches.length === 0) return;
-      const touch = event.touches[0];
-      scheduleGlassMove(activeGlass, touch.clientX, touch.clientY);
-    };
-
     const handleTouchEnd = () => {
       clearLit(activeGlass);
       activeGlass = null;
@@ -151,7 +146,6 @@ export function GlassEffectsObserver() {
     document.addEventListener("touchstart", handleTouchStart, {
       passive: true,
     });
-    document.addEventListener("touchmove", handleTouchMove, { passive: true });
     document.addEventListener("touchend", handleTouchEnd, { passive: true });
     document.addEventListener("touchcancel", handleTouchEnd, { passive: true });
     window.addEventListener("blur", handleDocumentMouseLeave);
@@ -252,6 +246,11 @@ export function GlassEffectsObserver() {
     let scrollRafId: number | null = null;
     let lastProgress = "";
     let lastHue = "";
+    let lastHueUpdateAt = 0;
+    const nativeScrollTimeline = CSS.supports(
+      "animation-timeline",
+      "scroll(root)"
+    );
 
     const updateScrollMetrics = () => {
       scrollRafId = null;
@@ -265,13 +264,18 @@ export function GlassEffectsObserver() {
 
       const nextProgress = progress.toFixed(4);
       const nextHue = `${hue.toFixed(2)}deg`;
+      const now = performance.now();
 
-      if (nextProgress !== lastProgress) {
+      if (!nativeScrollTimeline && nextProgress !== lastProgress) {
         lastProgress = nextProgress;
         root.style.setProperty("--scroll-progress", nextProgress);
       }
-      if (nextHue !== lastHue) {
+      if (
+        nextHue !== lastHue &&
+        (now - lastHueUpdateAt >= 80 || progress === 0 || progress === 1)
+      ) {
         lastHue = nextHue;
+        lastHueUpdateAt = now;
         root.style.setProperty("--scroll-hue", nextHue);
       }
     };
@@ -322,7 +326,6 @@ export function GlassEffectsObserver() {
       document.removeEventListener("pointercancel", handleDocumentMouseLeave);
       document.removeEventListener("mouseleave", handleDocumentMouseLeave);
       document.removeEventListener("touchstart", handleTouchStart);
-      document.removeEventListener("touchmove", handleTouchMove);
       document.removeEventListener("touchend", handleTouchEnd);
       document.removeEventListener("touchcancel", handleTouchEnd);
       window.removeEventListener("blur", handleDocumentMouseLeave);

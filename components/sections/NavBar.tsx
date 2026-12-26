@@ -123,17 +123,7 @@ export function NavBar() {
   }, []);
 
   useEffect(() => {
-    let rafId = 0;
-
-    const scheduleSync = () => {
-      if (rafId) return;
-      rafId = window.requestAnimationFrame(() => {
-        rafId = 0;
-        syncScrollAndActive();
-      });
-    };
-
-    scheduleSync();
+    const initialSyncFrame = window.requestAnimationFrame(syncScrollAndActive);
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -178,15 +168,10 @@ export function NavBar() {
       subtree: true,
     });
 
-    window.addEventListener('scroll', scheduleSync, { passive: true });
-    window.addEventListener('resize', scheduleSync, { passive: true });
-
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
+      window.cancelAnimationFrame(initialSyncFrame);
       observer.disconnect();
       mutationObserver.disconnect();
-      window.removeEventListener('scroll', scheduleSync);
-      window.removeEventListener('resize', scheduleSync);
     };
   }, [syncScrollAndActive]);
 

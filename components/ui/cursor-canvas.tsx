@@ -133,6 +133,10 @@ export function CursorCanvas() {
     if (typeof window === "undefined") return;
     const canvas = canvasRef.current;
     if (!canvas) return;
+    if (window.matchMedia("(hover: none)").matches) {
+      canvas.style.display = "none";
+      return;
+    }
 
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
