@@ -429,6 +429,50 @@ body {
   opacity: 1;
 }
 
+#experience article[data-prism-card="experience"] {
+  background-image:
+    linear-gradient(
+      145deg,
+      color-mix(in oklab, var(--glass-spot) 150%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse at 12% 0%,
+      color-mix(in oklab, var(--accent) 12%, transparent),
+      transparent 58%
+    );
+  box-shadow:
+    var(--shadow-card),
+    inset 0 0 0 1px color-mix(in oklab, var(--accent) 12%, transparent);
+  transform-style: preserve-3d;
+}
+
+.experience-prism-sheen {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.experience-prism-sheen::before {
+  position: absolute;
+  inset: -30% auto -30% 0;
+  width: 44%;
+  content: "";
+  opacity: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    color-mix(in oklab, var(--accent) 8%, transparent) 34%,
+    color-mix(in oklab, white 36%, transparent) 50%,
+    color-mix(in oklab, var(--accent) 15%, transparent) 66%,
+    transparent 100%
+  );
+  transform: translateX(-220%) skewX(-18deg);
+}
+
 /* Dotted matrix backdrop */
 .backdrop-grid {
   -webkit-mask-image: radial-gradient(90% 75% at 50% 0, #000 10%, #0000 100%);
@@ -489,9 +533,32 @@ html[data-js] [data-reveal="right"][data-revealed] {
   animation-name: reveal-right;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html[data-js] #experience article[data-prism-card="experience"][data-revealed] {
+    animation: experience-prism-reveal 0.95s
+      cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s) backwards;
+  }
+
+  html[data-js]
+    #experience
+    article[data-prism-card="experience"][data-revealed]
+    .experience-prism-sheen::before {
+    animation: experience-prism-sheen 0.9s ease-out
+      calc(var(--reveal-delay, 0s) + 0.12s) both;
+  }
+
+  #experience article[data-prism-card="experience"]:hover {
+    transform: perspective(1100px) translateY(-3px) rotateX(1deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html[data-js] [data-reveal][data-revealed] {
     animation-name: reveal-fade;
+  }
+
+  .experience-prism-sheen::before {
+    animation: none !important;
   }
 
   [data-scroll-fill] > span {
@@ -634,6 +701,38 @@ html[data-js] [data-reveal="right"][data-revealed] {
 @keyframes reveal-fade {
   0% {
     opacity: 0;
+  }
+}
+
+@keyframes experience-prism-reveal {
+  0% {
+    opacity: 0;
+    transform: perspective(1100px) translateY(30px) rotateX(9deg) scale(0.965);
+    filter: blur(2px) saturate(0.82);
+  }
+  72% {
+    opacity: 1;
+    transform: perspective(1100px) translateY(-2px) rotateX(-0.5deg) scale(1.005);
+    filter: blur(0) saturate(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1100px) translateY(0) rotateX(0) scale(1);
+    filter: none;
+  }
+}
+
+@keyframes experience-prism-sheen {
+  0% {
+    opacity: 0;
+    transform: translateX(-220%) skewX(-18deg);
+  }
+  18% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(360%) skewX(-18deg);
   }
 }
 

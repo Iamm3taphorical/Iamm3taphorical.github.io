@@ -17,7 +17,6 @@ import {
   SITE_IDENTITY,
   type ProfileLink,
 } from "@/lib/portfolio-data";
-import { VisitorCounter } from "@/components/ui/visitor-counter";
 
 const PROFILE_ICONS: Record<ProfileLink["id"], typeof Github> = {
   linkedin: Linkedin,
@@ -105,8 +104,6 @@ export function AboutSection() {
             style={{ "--reveal-delay": "0.1s" } as CSSProperties}
             className="flex flex-col gap-5 lg:col-span-5"
           >
-            <VisitorCounter />
-
             <div
               data-glass="true"
               className="relative overflow-hidden rounded-3xl border border-(--border-glass) bg-(--surface-glass) p-6 shadow-(--shadow-card) backdrop-blur-xl sm:p-7"

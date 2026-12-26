@@ -23,6 +23,33 @@ const unbounded = Unbounded({
   display: "swap",
 });
 
+/**
+ * Content Security Policy for Next.js static export (`output: 'export'` on GitHub Pages).
+ *
+ * - `script-src 'self' 'unsafe-inline'` is required because Next.js App Router static
+ *   exports emit inline `<script>` elements (`next-themes` FOUC init script + dynamic RSC
+ *   Flight payload `self.__next_f.push(...)` chunks whose hashes vary per build and route),
+ *   and GitHub Pages cannot inject per-request CSP nonces or custom HTTP headers.
+ *   `'unsafe-eval'` is intentionally omitted (verified unused across built JS chunks), and
+ *   `script-src-attr 'none'` blocks inline event-handler attributes (`onclick=`, etc.).
+ * - `style-src 'self' 'unsafe-inline'` is required for React SSR inline `style="..."`
+ *   attributes and error-page inline `<style>` blocks.
+ * - `frame-ancestors` and `report-uri` are omitted because browsers ignore them in `<meta>` CSP.
+ */
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "script-src-attr 'none'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: https:",
+  "font-src 'self' data:",
+  "connect-src 'self' https://abacus.jasoncameron.dev",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self' mailto:",
+  "frame-src 'none'",
+].join("; ");
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_IDENTITY.portfolioUrl),
   title: `${SITE_IDENTITY.fullName} | Portfolio`,
@@ -87,6 +114,10 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${unbounded.variable} h-full antialiased`}
     >
+      <head>
+        <meta httpEquiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />
+        <meta name="referrer" content="strict-origin-when-cross-origin" />
+      </head>
       <body className="min-h-full flex flex-col bg-(--surface-void) text-(--ink-primary) overflow-x-hidden transition-colors duration-300">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           {children}

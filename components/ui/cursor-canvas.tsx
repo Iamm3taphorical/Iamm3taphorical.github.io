@@ -61,7 +61,7 @@ function getTrailConfig(width: number): TrailConfig {
     size: isMobile ? 22 : 36,
     dampening: 0.025,
     tension: 0.99,
-    targetFPS: isMobile ? 32 : 60,
+    targetFPS: isMobile ? 24 : 60,
     lineWidth: isMobile ? 3 : 3.5,
     darkOpacity: isMobile ? 0.016 : 0.014,
     lightOpacity: isMobile ? 0.026 : 0.022,
@@ -159,6 +159,7 @@ export function CursorCanvas() {
 
     let lines = createLines(config, pos.x, pos.y);
     let rafId: number | null = null;
+    let frameTimeoutId: number | null = null;
     let lastFrameTime = performance.now();
 
     const updateStep = () => {
@@ -267,8 +268,8 @@ export function CursorCanvas() {
     };
 
     const render = (now: number) => {
+      rafId = null;
       if (reducedMotion || document.hidden) {
-        rafId = null;
         return;
       }
 
@@ -276,7 +277,12 @@ export function CursorCanvas() {
       const frameInterval = 1000 / config.targetFPS;
 
       if (elapsed < frameInterval) {
-        rafId = window.requestAnimationFrame(render);
+        frameTimeoutId = window.setTimeout(() => {
+          frameTimeoutId = null;
+          if (!reducedMotion && !document.hidden) {
+            rafId = window.requestAnimationFrame(render);
+          }
+        }, frameInterval - elapsed);
         return;
       }
 
@@ -317,7 +323,13 @@ export function CursorCanvas() {
     };
 
     const startLoop = () => {
-      if (reducedMotion || document.hidden || rafId !== null) return;
+      if (
+        reducedMotion ||
+        document.hidden ||
+        rafId !== null ||
+        frameTimeoutId !== null
+      )
+        return;
       canvas.style.display = "block";
       lastFrameTime = performance.now();
       rafId = window.requestAnimationFrame(render);
@@ -327,6 +339,10 @@ export function CursorCanvas() {
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
         rafId = null;
+      }
+      if (frameTimeoutId !== null) {
+        window.clearTimeout(frameTimeoutId);
+        frameTimeoutId = null;
       }
       if (clearCanvas) {
         ctx.globalCompositeOperation = "source-over";
@@ -352,7 +368,7 @@ export function CursorCanvas() {
       activatePointerAt(event.clientX, event.clientY);
     };
 
-    const handleTouch = (event: TouchEvent) => {
+    const handleTouchStart = (event: TouchEvent) => {
       if (event.touches.length === 0) return;
       activatePointerAt(event.touches[0].clientX, event.touches[0].clientY);
     };
@@ -385,8 +401,9 @@ export function CursorCanvas() {
       passive: true,
     });
     document.addEventListener("mousemove", handleMouseMove, { passive: true });
-    document.addEventListener("touchstart", handleTouch, { passive: true });
-    document.addEventListener("touchmove", handleTouch, { passive: true });
+    document.addEventListener("touchstart", handleTouchStart, {
+      passive: true,
+    });
     document.addEventListener("visibilitychange", handleVisibilityChange);
     motionQuery?.addEventListener("change", handleMotionChange);
 
@@ -402,8 +419,7 @@ export function CursorCanvas() {
       window.removeEventListener("orientationchange", resizeCanvas);
       document.removeEventListener("pointermove", handlePointerMove);
       document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("touchstart", handleTouch);
-      document.removeEventListener("touchmove", handleTouch);
+      document.removeEventListener("touchstart", handleTouchStart);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       motionQuery?.removeEventListener("change", handleMotionChange);
     };

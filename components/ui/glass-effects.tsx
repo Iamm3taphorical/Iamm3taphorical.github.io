@@ -124,23 +124,15 @@ export function GlassEffectsObserver() {
     };
 
     const handleTouchMove = (event: TouchEvent) => {
-      if (event.touches.length === 0) return;
+      if (!activeGlass || event.touches.length === 0) return;
       const touch = event.touches[0];
-      const hitEl = document.elementFromPoint(touch.clientX, touch.clientY);
-      const nextGlass = findGlassTarget(hitEl);
-      if (!nextGlass) {
-        if (activeGlass) {
-          clearLit(activeGlass);
-          activeGlass = null;
-          pendingEl = null;
-        }
-        return;
-      }
-      if (activeGlass && activeGlass !== nextGlass) {
-        clearLit(activeGlass);
-      }
-      activeGlass = nextGlass;
-      scheduleGlassMove(nextGlass, touch.clientX, touch.clientY);
+      scheduleGlassMove(activeGlass, touch.clientX, touch.clientY);
+    };
+
+    const handleTouchEnd = () => {
+      clearLit(activeGlass);
+      activeGlass = null;
+      pendingEl = null;
     };
 
     document.addEventListener("pointermove", handlePointerMove, {
@@ -160,6 +152,8 @@ export function GlassEffectsObserver() {
       passive: true,
     });
     document.addEventListener("touchmove", handleTouchMove, { passive: true });
+    document.addEventListener("touchend", handleTouchEnd, { passive: true });
+    document.addEventListener("touchcancel", handleTouchEnd, { passive: true });
     window.addEventListener("blur", handleDocumentMouseLeave);
 
     // ------------------------------------------------------------------
@@ -232,10 +226,12 @@ export function GlassEffectsObserver() {
       for (const mutation of mutations) {
         if (mutation.type === "childList" && mutation.addedNodes.length > 0) {
           scheduleScan();
+          scheduleScrollUpdate(true);
           return;
         }
         if (mutation.type === "attributes") {
           scheduleScan();
+          scheduleScrollUpdate(true);
           return;
         }
       }
@@ -259,7 +255,10 @@ export function GlassEffectsObserver() {
 
     const updateScrollMetrics = () => {
       scrollRafId = null;
-      const maxScroll = Math.max(0, root.scrollHeight - window.innerHeight);
+      if (scrollRangeDirty) {
+        maxScroll = Math.max(0, root.scrollHeight - window.innerHeight);
+        scrollRangeDirty = false;
+      }
       const scrollTop = Math.max(0, window.scrollY || root.scrollTop || 0);
       const progress = maxScroll > 0 ? Math.min(1, scrollTop / maxScroll) : 0;
       const hue = 225 + progress * 90;
@@ -277,19 +276,24 @@ export function GlassEffectsObserver() {
       }
     };
 
-    const scheduleScrollUpdate = () => {
+    let maxScroll = 0;
+    let scrollRangeDirty = true;
+    const scheduleScrollUpdate = (refreshRange = false) => {
+      if (refreshRange) scrollRangeDirty = true;
       if (scrollRafId === null) {
         scrollRafId = window.requestAnimationFrame(updateScrollMetrics);
       }
     };
 
     updateScrollMetrics();
-    window.addEventListener("scroll", scheduleScrollUpdate, { passive: true });
-    window.addEventListener("resize", scheduleScrollUpdate, { passive: true });
+    const handleScroll = () => scheduleScrollUpdate();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    const handleResize = () => scheduleScrollUpdate(true);
+    window.addEventListener("resize", handleResize, { passive: true });
 
     const handleToggle = () => {
       scheduleScan();
-      scheduleScrollUpdate();
+      scheduleScrollUpdate(true);
     };
     document.addEventListener("toggle", handleToggle, {
       capture: true,
@@ -319,9 +323,11 @@ export function GlassEffectsObserver() {
       document.removeEventListener("mouseleave", handleDocumentMouseLeave);
       document.removeEventListener("touchstart", handleTouchStart);
       document.removeEventListener("touchmove", handleTouchMove);
+      document.removeEventListener("touchend", handleTouchEnd);
+      document.removeEventListener("touchcancel", handleTouchEnd);
       window.removeEventListener("blur", handleDocumentMouseLeave);
-      window.removeEventListener("scroll", scheduleScrollUpdate);
-      window.removeEventListener("resize", scheduleScrollUpdate);
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleResize);
 
       document.removeEventListener("toggle", handleToggle, { capture: true });
       motionQuery?.removeEventListener("change", handleMotionChange);
