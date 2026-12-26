@@ -1,6 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type MouseEvent,
+} from 'react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
+import { useTheme } from 'next-themes';
 import { SITE_IDENTITY } from '@/lib/portfolio-data';
 
 interface NavItem {
@@ -65,6 +74,8 @@ const ID_TO_NAV_KEY: Record<string, string> = {
   contact: 'contact',
 };
 
+const subscribeNoop = () => () => {};
+
 function resolveSectionElement(targetIds: readonly string[]): HTMLElement | null {
   for (const id of targetIds) {
     const el = document.getElementById(id);
@@ -74,21 +85,22 @@ function resolveSectionElement(targetIds: readonly string[]): HTMLElement | null
 }
 
 export function NavBar() {
-  const [isVisible, setIsVisible] = useState(false);
   const [activeKey, setActiveKey] = useState('home');
   const [mobileOpen, setMobileOpen] = useState(false);
   const mobileShellRef = useRef<HTMLDivElement | null>(null);
+  const { resolvedTheme, setTheme } = useTheme();
+  const mounted = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false
+  );
 
   const syncScrollAndActive = useCallback(() => {
-    const threshold = window.innerHeight * 0.45;
-    const scrolledPast = window.scrollY > threshold;
-    setIsVisible(scrolledPast);
-    if (!scrolledPast) {
-      setMobileOpen(false);
-    }
-
     const docEl = document.documentElement;
-    if (window.innerHeight + window.scrollY >= docEl.scrollHeight - 40) {
+    if (
+      window.scrollY > 80 &&
+      window.innerHeight + window.scrollY >= docEl.scrollHeight - 40
+    ) {
       if (document.getElementById('contact')) {
         setActiveKey('contact');
         return;
@@ -233,29 +245,31 @@ export function NavBar() {
     window.history.replaceState(null, '', `#${target.id}`);
   };
 
+  const isDark = mounted ? resolvedTheme !== 'light' : true;
+  const themeTooltip = mounted
+    ? isDark
+      ? 'Switch to light theme'
+      : 'Switch to dark theme'
+    : 'Toggle color theme';
+
+  const handleToggleTheme = () => {
+    setTheme(isDark ? 'light' : 'dark');
+  };
+
   const activeItem =
     NAV_ITEMS.find((item) => item.key === activeKey) ?? NAV_ITEMS[0];
 
   return (
     <>
-      {/* Desktop Floating Glass Dock */}
-      <header
-        aria-hidden={!isVisible}
-        className={`pointer-events-none fixed inset-x-0 top-5 z-40 hidden justify-center px-6 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:flex ${
-          isVisible
-            ? 'translate-y-0 opacity-100'
-            : '-translate-y-4 opacity-0'
-        }`}
-      >
+      {/* Desktop Always-Visible Frosted Glass Dock */}
+      <header className="pointer-events-none fixed inset-x-0 top-4 z-40 hidden justify-center px-4 lg:flex">
         <nav
           aria-label="Primary navigation"
-          className={`relative flex items-center gap-1 rounded-full border border-white/15 bg-[#09090d]/75 p-1.5 shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl ${
-            isVisible ? 'pointer-events-auto' : 'pointer-events-none'
-          }`}
+          className="pointer-events-auto relative flex items-center gap-1 rounded-full border border-(--border-glass) bg-(--surface-nav) p-1.5 shadow-(--shadow-card) backdrop-blur-xl transition-colors duration-300"
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent"
+            className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-(--hairline-top) to-transparent"
           />
 
           {NAV_ITEMS.map((item) => {
@@ -265,87 +279,128 @@ export function NavBar() {
               <a
                 key={item.key}
                 href={item.href}
-                tabIndex={isVisible ? 0 : -1}
                 aria-current={isActive ? 'location' : undefined}
                 onClick={(event) => handleLinkClick(event, item)}
-                className={`relative inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a5b4fc] ${
+                className={`relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] outline-none transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) ${
                   isActive
-                    ? 'border-white/15 bg-white/[0.11] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
-                    : 'border-transparent text-white/60 hover:bg-white/[0.06] hover:text-white'
+                    ? 'border-(--border-glass-hover) bg-(--surface-pill-hover) text-(--ink-primary)'
+                    : 'border-transparent bg-transparent text-(--ink-muted) hover:bg-(--surface-pill) hover:text-(--ink-primary)'
                 }`}
               >
                 {isActive ? (
                   <span
                     aria-hidden="true"
-                    className="size-1.5 rounded-full bg-[#a5b4fc] shadow-[0_0_8px_#a5b4fc]"
+                    className="size-1.5 rounded-full bg-(--accent) shadow-[0_0_8px_var(--accent)]"
                   />
                 ) : null}
                 {item.label}
               </a>
             );
           })}
+
+          <span
+            aria-hidden="true"
+            className="mx-1 h-4 w-px shrink-0 border-l border-dashed border-(--border-dashed)"
+          />
+
+          <button
+            type="button"
+            onClick={handleToggleTheme}
+            aria-label="Toggle color theme"
+            title={themeTooltip}
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-transparent bg-transparent text-(--ink-secondary) outline-none transition-colors duration-200 hover:border-(--border-glass) hover:bg-(--surface-pill) hover:text-(--ink-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
+          >
+            {mounted ? (
+              isDark ? (
+                <Sun aria-hidden="true" className="size-3.5" />
+              ) : (
+                <Moon aria-hidden="true" className="size-3.5" />
+              )
+            ) : (
+              <span
+                aria-hidden="true"
+                className="size-3.5 rounded-full border border-current opacity-40"
+              />
+            )}
+          </button>
         </nav>
       </header>
 
-      {/* Mobile Floating Glass Menu Pill & Drawer */}
+      {/* Mobile Always-Visible Top Bar & Drawer */}
       <div
         ref={mobileShellRef}
-        aria-hidden={!isVisible}
-        className={`pointer-events-none fixed right-4 top-4 z-40 flex flex-col items-end gap-2.5 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden ${
-          isVisible
-            ? 'translate-y-0 opacity-100'
-            : '-translate-y-3 opacity-0'
-        }`}
+        className="pointer-events-none fixed inset-x-3 top-3 z-40 flex items-center justify-between gap-2 lg:hidden"
       >
-        <button
-          type="button"
-          tabIndex={isVisible ? 0 : -1}
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-nav-drawer"
-          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className={`relative inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-[#09090d]/85 px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-white shadow-[0_8px_32px_rgba(0,0,0,0.5)] backdrop-blur-xl transition-colors hover:border-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a5b4fc] ${
-            isVisible ? 'pointer-events-auto' : 'pointer-events-none'
-          }`}
+        <a
+          href="#home"
+          onClick={(event) => handleLinkClick(event, NAV_ITEMS[0])}
+          className="pointer-events-auto inline-flex min-w-0 items-center gap-2 rounded-full border border-(--border-glass) bg-(--surface-nav) px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-(--ink-primary) shadow-(--shadow-card) backdrop-blur-xl outline-none transition-colors duration-200 hover:border-(--border-glass-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) sm:text-[11px] sm:tracking-[0.16em]"
         >
           <span
             aria-hidden="true"
-            className="size-1.5 rounded-full bg-[#a5b4fc] shadow-[0_0_8px_#a5b4fc]"
+            className="size-1.5 shrink-0 rounded-full bg-(--accent) shadow-[0_0_8px_var(--accent)]"
           />
-          <span>{activeItem.label}</span>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="size-4 text-white/75"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            {mobileOpen ? (
-              <path d="M18 6 6 18M6 6l12 12" />
-            ) : (
-              <path d="M4 7h16M4 12h16M4 17h16" />
-            )}
-          </svg>
-        </button>
+          <span className="truncate">{SITE_IDENTITY.fullName}</span>
+          <span aria-hidden="true" className="shrink-0 text-(--ink-subtle)">
+            ·
+          </span>
+          <span className="shrink-0 text-(--ink-muted)">{activeItem.label}</span>
+        </a>
 
-        {mobileOpen && isVisible ? (
+        <div className="pointer-events-auto flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={handleToggleTheme}
+            aria-label="Toggle color theme"
+            title={themeTooltip}
+            className="inline-flex size-9 items-center justify-center rounded-full border border-(--border-glass) bg-(--surface-nav) text-(--ink-secondary) shadow-(--shadow-card) backdrop-blur-xl outline-none transition-colors duration-200 hover:border-(--border-glass-hover) hover:text-(--ink-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
+          >
+            {mounted ? (
+              isDark ? (
+                <Sun aria-hidden="true" className="size-4" />
+              ) : (
+                <Moon aria-hidden="true" className="size-4" />
+              )
+            ) : (
+              <span
+                aria-hidden="true"
+                className="size-4 rounded-full border border-current opacity-40"
+              />
+            )}
+          </button>
+
+          <button
+            type="button"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-(--border-glass) bg-(--surface-nav) px-3.5 font-mono text-[10px] uppercase tracking-[0.16em] text-(--ink-primary) shadow-(--shadow-card) backdrop-blur-xl outline-none transition-colors duration-200 hover:border-(--border-glass-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) sm:text-[11px]"
+          >
+            <span>{mobileOpen ? 'Close' : 'Menu'}</span>
+            {mobileOpen ? (
+              <X aria-hidden="true" className="size-3.5 text-(--ink-secondary)" />
+            ) : (
+              <Menu aria-hidden="true" className="size-3.5 text-(--ink-secondary)" />
+            )}
+          </button>
+        </div>
+
+        {mobileOpen ? (
           <nav
             id="mobile-nav-drawer"
             aria-label="Mobile navigation"
-            className="pointer-events-auto relative w-[min(17.5rem,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-white/15 bg-[#09090d]/95 p-3 shadow-[0_24px_60px_rgba(0,0,0,0.7)] backdrop-blur-xl"
+            className="pointer-events-auto absolute right-0 top-full mt-2.5 w-[min(17.5rem,calc(100vw-1.5rem))] overflow-hidden rounded-3xl border border-(--border-glass) bg-(--surface-nav) p-3 shadow-(--shadow-card) backdrop-blur-xl"
           >
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent"
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-(--hairline-top) to-transparent"
             />
-            <div className="mb-2 flex items-center justify-between border-b border-dashed border-white/12 px-2 pb-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/45">
+            <div className="mb-2 flex items-center justify-between border-b border-dashed border-(--border-dashed) px-2 pb-2">
+              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-(--ink-muted)">
                 {SITE_IDENTITY.fullName}
               </span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#a5b4fc]">
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-(--accent)">
                 Navigate
               </span>
             </div>
@@ -359,17 +414,17 @@ export function NavBar() {
                       href={item.href}
                       aria-current={isActive ? 'location' : undefined}
                       onClick={(event) => handleLinkClick(event, item)}
-                      className={`flex items-center justify-between rounded-2xl border px-3.5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors ${
+                      className={`flex items-center justify-between rounded-2xl border px-3.5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] outline-none transition-colors duration-200 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) ${
                         isActive
-                          ? 'border-white/15 bg-white/[0.1] text-white'
-                          : 'border-transparent text-white/65 hover:bg-white/[0.06] hover:text-white'
+                          ? 'border-(--border-glass-hover) bg-(--surface-pill-hover) text-(--ink-primary)'
+                          : 'border-transparent bg-transparent text-(--ink-secondary) hover:bg-(--surface-pill) hover:text-(--ink-primary)'
                       }`}
                     >
                       <span>{item.label}</span>
                       {isActive ? (
                         <span
                           aria-hidden="true"
-                          className="size-1.5 rounded-full bg-[#a5b4fc] shadow-[0_0_8px_#a5b4fc]"
+                          className="size-1.5 rounded-full bg-(--accent) shadow-[0_0_8px_var(--accent)]"
                         />
                       ) : null}
                     </a>

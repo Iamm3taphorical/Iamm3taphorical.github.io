@@ -16,7 +16,7 @@ import { PrismCanvas } from '@/components/ui/prism-canvas';
 
 const MARQUEE_DOT_COLORS = [
   '#d6b981',
-  '#cbd5e1',
+  '#94a3b8',
   '#38bdf8',
   '#ffd84d',
   '#ff4d5e',
@@ -74,33 +74,37 @@ export function HeroGateway() {
       aria-label="Hero introduction"
       className="relative isolate min-h-dvh w-full overflow-hidden"
     >
-      {/* Ambient obsidian background & drifting radial glow blobs */}
+      {/* Ambient studio/obsidian background & drifting radial glow blobs */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 overflow-hidden bg-[#06060a]"
+        className="absolute inset-0 overflow-hidden bg-(--surface-void) transition-colors duration-300"
       >
         <div
-          className="glow-blob absolute -left-24 top-1/4 size-80 will-change-transform motion-safe:animate-drift-1 sm:size-[28rem]"
-          style={{ '--c': 'rgb(15 118 110 / 0.3)' } as CSSProperties}
+          className="glow-blob absolute -left-24 top-1/4 size-80 opacity-85 will-change-transform motion-safe:animate-drift-1 dark:opacity-100 sm:size-[28rem]"
+          style={{ '--c': 'var(--blob-hero-1)' } as CSSProperties}
         />
         <div
-          className="glow-blob absolute -right-24 bottom-1/4 size-72 will-change-transform motion-safe:animate-drift-2 sm:size-[26rem]"
-          style={{ '--c': 'rgb(71 85 105 / 0.25)' } as CSSProperties}
+          className="glow-blob absolute -right-24 bottom-1/4 size-72 opacity-85 will-change-transform motion-safe:animate-drift-2 dark:opacity-100 sm:size-[26rem]"
+          style={{ '--c': 'var(--blob-hero-2)' } as CSSProperties}
         />
         <div
-          className="glow-blob absolute left-1/3 top-0 size-64 will-change-transform motion-safe:animate-drift-3"
-          style={{ '--c': 'rgb(180 83 9 / 0.2)' } as CSSProperties}
+          className="glow-blob absolute left-1/3 top-0 size-64 opacity-85 will-change-transform motion-safe:animate-drift-3 dark:opacity-100"
+          style={{ '--c': 'var(--blob-hero-3)' } as CSSProperties}
         />
       </div>
 
       {/* Interactive 3D optical prism & spectral rays */}
       <PrismCanvas />
 
-      {/* Main hero content wrapper */}
-      <div className="pointer-events-none relative z-10 mx-auto flex min-h-dvh w-full max-w-6xl flex-col justify-end gap-5 px-6 pb-20 pt-16 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] sm:justify-center sm:gap-10 sm:px-10 sm:pb-32 sm:pt-24">
-        <div key={`hero-copy-${entranceCycle}`} className="max-w-xl">
+      {/* Main hero content wrapper with safe top clearance for fixed NavBar */}
+      <div className="pointer-events-none relative z-10 mx-auto flex min-h-dvh w-full max-w-6xl flex-col justify-end gap-5 px-6 pb-20 pt-24 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] sm:justify-center sm:gap-10 sm:px-10 sm:pb-32 sm:pt-28">
+        <div
+          key={`hero-copy-${entranceCycle}`}
+          data-hero-copy="true"
+          className="max-w-xl"
+        >
           <p
-            className="font-mono text-[11px] uppercase tracking-[0.3em] text-white/50 motion-safe:animate-rise"
+            className="font-mono text-[11px] uppercase tracking-[0.3em] text-(--ink-muted) motion-safe:animate-rise"
             style={{ animationDelay: '0.2s' }}
           >
             {SITE_IDENTITY.heroEyebrow}
@@ -124,14 +128,14 @@ export function HeroGateway() {
                       <span
                         key={`${wordIndex}-${charIndex}-${char}`}
                         aria-hidden="true"
-                        className="relative inline-block bg-gradient-to-b from-white to-white/55 bg-clip-text pb-2 text-transparent motion-safe:animate-letter"
+                        className="relative inline-block bg-gradient-to-b from-(--name-grad-from) to-(--name-grad-to) bg-clip-text pb-2 text-transparent motion-safe:animate-letter"
                         style={{ animationDelay: `${delay}s` }}
                       >
                         {char}
                         {isFirstLetter ? (
                           <span
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 pb-2 text-white/85 [text-shadow:0_0_18px_#fff,0_0_42px_#fff7ea] [transform-origin:50%_0.495em] will-change-transform"
+                            className="pointer-events-none absolute inset-0 pb-2 text-(--ink-primary) [text-shadow:0_0_16px_rgba(79,70,229,0.28),0_0_34px_rgba(14,165,233,0.18)] [transform-origin:50%_0.495em] will-change-transform dark:text-white/85 dark:[text-shadow:0_0_18px_#fff,0_0_42px_#fff7ea]"
                           >
                             {char}
                           </span>
@@ -148,14 +152,14 @@ export function HeroGateway() {
               className="pointer-events-none absolute inset-0 animate-[fade-in_1s_ease_backwards] max-sm:hidden"
               style={{ animationDelay: '1.6s' }}
             >
-              <span className="absolute inset-0 bg-[linear-gradient(105deg,transparent_42%,#ffd8a8_47%,#ffffff_50%,#a5f3fc_53%,transparent_58%)] bg-[length:300%_100%] bg-clip-text pb-2 text-transparent motion-safe:animate-shine">
+              <span className="absolute inset-0 bg-[linear-gradient(105deg,transparent_42%,#4f46e5_47%,#0284c7_50%,#7c3aed_53%,transparent_58%)] bg-[length:300%_100%] bg-clip-text pb-2 text-transparent motion-safe:animate-shine dark:bg-[linear-gradient(105deg,transparent_42%,#ffd8a8_47%,#ffffff_50%,#a5f3fc_53%,transparent_58%)]">
                 {SITE_IDENTITY.fullName}
               </span>
             </span>
           </h1>
 
           <p
-            className="mt-3 max-w-md font-mono text-sm leading-relaxed text-white/60 motion-safe:animate-rise sm:mt-5"
+            className="mt-3 max-w-md font-mono text-sm leading-relaxed text-(--ink-secondary) motion-safe:animate-rise sm:mt-5"
             style={{ animationDelay: '0.8s' }}
           >
             {SITE_IDENTITY.heroSubtitle}
@@ -164,6 +168,7 @@ export function HeroGateway() {
 
         <nav
           key={`hero-nav-${entranceCycle}`}
+          data-hero-cards="true"
           aria-label="Explore portfolio"
           className="pointer-events-auto grid w-full max-w-xl grid-cols-1 gap-3 text-left sm:grid-cols-2 sm:gap-4"
         >
@@ -175,17 +180,17 @@ export function HeroGateway() {
               style={{
                 animationDelay: `${(0.86 + index * 0.06).toFixed(2)}s`,
               }}
-              className="group block rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/70 motion-safe:animate-rise"
+              className="group block rounded-3xl outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--accent) motion-safe:animate-rise"
             >
               <span
                 data-glass="true"
-                className="relative flex h-full flex-col gap-2 overflow-hidden rounded-3xl border border-white/15 bg-white/[0.06] p-5 shadow-[0_8px_32px_rgba(0,0,0,0.35)] backdrop-blur-xl transition-[transform,border-color,background-color] duration-300 ease-[cubic-bezier(0.34,1.4,0.64,1)] group-hover:-translate-y-1 group-hover:border-white/30 group-hover:bg-white/[0.1] group-active:scale-[0.98] motion-reduce:group-hover:translate-y-0 sm:p-7"
+                className="relative flex h-full flex-col gap-2 overflow-hidden rounded-3xl border border-(--border-glass) bg-(--surface-glass) p-5 shadow-(--shadow-card) backdrop-blur-xl transition-[transform,border-color,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.4,0.64,1)] group-hover:-translate-y-1 group-hover:border-(--border-glass-hover) group-hover:bg-(--surface-glass-hover) group-active:scale-[0.98] motion-reduce:group-hover:translate-y-0 sm:p-7"
               >
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-(--hairline-top) to-transparent"
                 />
-                <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-white/50">
+                <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-(--ink-muted)">
                   <span
                     aria-hidden="true"
                     className="size-1.5 rounded-full"
@@ -196,12 +201,12 @@ export function HeroGateway() {
                   />
                   {card.eyebrow}
                 </span>
-                <span className="flex items-center justify-between text-xl font-medium tracking-tight text-white sm:text-2xl">
+                <span className="flex items-center justify-between text-xl font-medium tracking-tight text-(--ink-primary) sm:text-2xl">
                   {card.title}
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 24 24"
-                    className="size-5 shrink-0 text-white/60 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-white"
+                    className="size-5 shrink-0 text-(--ink-muted) transition-transform duration-300 group-hover:translate-x-1 group-hover:text-(--ink-primary)"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="2"
@@ -211,7 +216,7 @@ export function HeroGateway() {
                     <path d="M5 12h14M13 6l6 6-6 6" />
                   </svg>
                 </span>
-                <span className="text-sm leading-relaxed text-white/60">
+                <span className="text-sm leading-relaxed text-(--ink-secondary)">
                   {card.description}
                 </span>
               </span>
@@ -227,7 +232,7 @@ export function HeroGateway() {
           className="motion-safe:animate-[fade-in_0.8s_ease_backwards]"
           style={{ animationDelay: '1.2s' }}
         >
-          <div className="overflow-hidden border-t border-dashed border-white/15 bg-black/10">
+          <div className="overflow-hidden border-t border-dashed border-(--border-dashed) bg-(--marquee-bg) transition-colors duration-300">
             <p className="sr-only">
               Who I am: {MARQUEE_ROLES.join(', ')}
             </p>
@@ -247,7 +252,7 @@ export function HeroGateway() {
                     return (
                       <li
                         key={`${trackIndex}-${role}`}
-                        className="flex items-center gap-3 px-6 font-mono text-[11px] uppercase tracking-[0.3em] text-white/65 sm:px-8"
+                        className="flex items-center gap-3 px-6 font-mono text-[11px] uppercase tracking-[0.3em] text-(--ink-secondary) sm:px-8"
                       >
                         <span
                           className="size-1.5 rounded-full"

@@ -65,26 +65,29 @@ const CATEGORY_META: Record<
   industry: {
     label: "Industry",
     badgeClass:
-      "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
-    topGlowClass: "via-emerald-400/45",
+      "border-(--badge-emerald-border) bg-(--badge-emerald-bg) text-(--badge-emerald-text)",
+    topGlowClass: "via-(--badge-emerald-border)",
     icon: Briefcase,
   },
   robotics: {
     label: "Robotics & AI",
-    badgeClass: "border-sky-400/25 bg-sky-400/10 text-sky-300",
-    topGlowClass: "via-sky-400/45",
+    badgeClass:
+      "border-(--badge-sky-border) bg-(--badge-sky-bg) text-(--badge-sky-text)",
+    topGlowClass: "via-(--badge-sky-border)",
     icon: Cpu,
   },
   research: {
     label: "Research",
-    badgeClass: "border-indigo-400/25 bg-indigo-400/10 text-indigo-300",
-    topGlowClass: "via-indigo-400/45",
+    badgeClass:
+      "border-(--badge-indigo-border) bg-(--badge-indigo-bg) text-(--badge-indigo-text)",
+    topGlowClass: "via-(--badge-indigo-border)",
     icon: FlaskConical,
   },
   leadership: {
     label: "Leadership",
-    badgeClass: "border-amber-400/25 bg-amber-400/10 text-amber-300",
-    topGlowClass: "via-amber-400/45",
+    badgeClass:
+      "border-(--badge-amber-border) bg-(--badge-amber-bg) text-(--badge-amber-text)",
+    topGlowClass: "via-(--badge-amber-border)",
     icon: Users,
   },
 };
@@ -105,7 +108,7 @@ function ExperienceCard({
       data-reveal=""
       data-glass="true"
       style={{ "--reveal-delay": `${Math.min(index * 0.04, 0.28)}s` } as CSSProperties}
-      className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/15 bg-white/[0.04] p-6 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_20px_50px_-24px_rgba(0,0,0,0.7)] transition-[border-color,background-color,transform] duration-300 hover:border-white/25 hover:bg-white/[0.06] sm:p-7"
+      className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-(--border-glass) bg-(--surface-glass) p-6 shadow-(--shadow-card) backdrop-blur-xl transition-[border-color,background-color,transform] duration-300 hover:border-(--border-glass-hover) hover:bg-(--surface-glass-hover) sm:p-7"
     >
       <span
         aria-hidden="true"
@@ -121,27 +124,27 @@ function ExperienceCard({
         </span>
 
         {experience.current && (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-(--badge-emerald-border) bg-(--badge-emerald-bg) px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-(--badge-emerald-text)">
             <span aria-hidden="true" className="relative flex size-1.5">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400/75 motion-safe:animate-ping" />
-              <span className="relative inline-flex size-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+              <span className="absolute inline-flex h-full w-full rounded-full bg-(--badge-emerald-text)/60 motion-safe:animate-ping" />
+              <span className="relative inline-flex size-1.5 rounded-full bg-(--badge-emerald-text) shadow-[0_0_8px_var(--badge-emerald-text)]" />
             </span>
             Active
           </span>
         )}
       </div>
 
-      <h3 className="mt-4 text-lg font-medium leading-snug text-white transition-colors group-hover:text-[var(--accent)] sm:text-xl">
+      <h3 className="mt-4 text-lg font-medium leading-snug text-(--ink-primary) transition-colors group-hover:text-(--accent) sm:text-xl">
         {experience.role}
       </h3>
 
-      <div className="mt-1.5 text-sm font-medium text-white/80">
+      <div className="mt-1.5 text-sm font-medium text-(--ink-secondary)">
         {experience.url ? (
           <a
             href={experience.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[var(--accent)] transition-colors hover:text-white"
+            className="inline-flex items-center gap-1 text-(--accent) underline-offset-4 transition-colors hover:text-(--ink-primary) hover:underline"
           >
             <span>{experience.organization}</span>
             <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />
@@ -151,40 +154,38 @@ function ExperienceCard({
         )}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-[11px] text-white/50">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-[11px] text-(--ink-muted)">
         <span className="inline-flex items-center gap-1.5">
-          <Calendar aria-hidden="true" className="size-3 text-white/40" />
+          <Calendar aria-hidden="true" className="size-3 text-(--ink-subtle)" />
           {experience.period}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <MapPin aria-hidden="true" className="size-3 text-white/40" />
+          <MapPin aria-hidden="true" className="size-3 text-(--ink-subtle)" />
           {experience.meta}
         </span>
       </div>
 
       {leadBullet && (
-        <p className="mt-4 text-sm leading-relaxed text-white/70">
+        <p className="mt-4 text-sm leading-relaxed text-(--ink-secondary)">
           {leadBullet}
         </p>
       )}
 
       {extraBullets.length > 0 && (
         <details className="disclosure group/details mt-auto pt-4">
-          <summary className="label-mono inline-flex cursor-pointer list-none items-center gap-1.5 text-white/55 transition-colors hover:text-white [&::-webkit-details-marker]:hidden">
-            <span>
-              Role details ({extraBullets.length})
-            </span>
+          <summary className="label-mono inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full text-(--ink-muted) transition-colors hover:text-(--ink-primary) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--accent) [&::-webkit-details-marker]:hidden">
+            <span>Role details ({extraBullets.length})</span>
             <ChevronDown
               aria-hidden="true"
               className="size-3.5 transition-transform duration-300 group-open/details:rotate-180"
             />
           </summary>
-          <ul className="mt-3 space-y-2 border-t border-dashed border-white/10 pt-3 text-sm leading-relaxed text-white/60">
+          <ul className="mt-3 space-y-2 border-t border-dashed border-(--border-dashed) pt-3 text-sm leading-relaxed text-(--ink-secondary)">
             {extraBullets.map((bullet) => (
               <li key={bullet} className="flex gap-2.5">
                 <span
                   aria-hidden="true"
-                  className="mt-2 size-1 shrink-0 rounded-full bg-[var(--accent)]/70"
+                  className="mt-2 size-1 shrink-0 rounded-full bg-(--accent)/75"
                 />
                 <span>{bullet}</span>
               </li>
@@ -209,7 +210,7 @@ export function ExperienceSection() {
   return (
     <section
       id="experience"
-      className="relative border-t border-dashed border-white/10 py-24 sm:py-32"
+      className="relative border-t border-dashed border-(--border-dashed) py-24 sm:py-32"
     >
       <div className="mx-auto max-w-6xl px-6 sm:px-10">
         <div
@@ -217,10 +218,10 @@ export function ExperienceSection() {
           className="mb-10 flex flex-col gap-6 sm:mb-14 lg:flex-row lg:items-end lg:justify-between"
         >
           <div>
-            <p className="label-mono text-white/50">
-              <span className="text-[var(--accent)]">02</span> / Experience
+            <p className="label-mono text-(--ink-muted)">
+              <span className="text-(--accent)">02</span> / Experience
             </p>
-            <h2 className="headline mt-3 text-3xl text-white sm:text-5xl">
+            <h2 className="headline mt-3 text-3xl text-(--ink-primary) sm:text-5xl">
               Experience
             </h2>
           </div>
@@ -245,14 +246,14 @@ export function ExperienceSection() {
                   onClick={() => setActiveFilter(option.id)}
                   className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] transition-all duration-300 ${
                     isSelected
-                      ? "border-[var(--accent)]/50 bg-[var(--accent)]/15 text-white shadow-[0_0_24px_-8px_var(--accent)]"
-                      : "border-white/15 bg-white/[0.03] text-white/60 hover:border-white/30 hover:bg-white/[0.07] hover:text-white"
+                      ? "border-(--accent)/50 bg-(--accent)/15 text-(--ink-primary) shadow-[0_0_24px_-8px_var(--accent)]"
+                      : "border-(--border-glass) bg-(--surface-pill) text-(--ink-muted) hover:border-(--border-glass-hover) hover:bg-(--surface-pill-hover) hover:text-(--ink-primary)"
                   }`}
                 >
                   <span>{option.label}</span>
                   <span
                     className={
-                      isSelected ? "text-[var(--accent)]" : "text-white/35"
+                      isSelected ? "text-(--accent)" : "text-(--ink-muted)"
                     }
                   >
                     {count}

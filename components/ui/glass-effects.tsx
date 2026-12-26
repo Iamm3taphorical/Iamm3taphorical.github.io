@@ -250,8 +250,46 @@ export function GlassEffectsObserver() {
       });
     }
 
+    // ------------------------------------------------------------------
+    // 3. Scroll-driven optical progress & spectral color grading
+    // ------------------------------------------------------------------
+    let scrollRafId: number | null = null;
+    let lastProgress = "";
+    let lastHue = "";
+
+    const updateScrollMetrics = () => {
+      scrollRafId = null;
+      const maxScroll = Math.max(0, root.scrollHeight - window.innerHeight);
+      const scrollTop = Math.max(0, window.scrollY || root.scrollTop || 0);
+      const progress = maxScroll > 0 ? Math.min(1, scrollTop / maxScroll) : 0;
+      const hue = 225 + progress * 90;
+
+      const nextProgress = progress.toFixed(4);
+      const nextHue = `${hue.toFixed(2)}deg`;
+
+      if (nextProgress !== lastProgress) {
+        lastProgress = nextProgress;
+        root.style.setProperty("--scroll-progress", nextProgress);
+      }
+      if (nextHue !== lastHue) {
+        lastHue = nextHue;
+        root.style.setProperty("--scroll-hue", nextHue);
+      }
+    };
+
+    const scheduleScrollUpdate = () => {
+      if (scrollRafId === null) {
+        scrollRafId = window.requestAnimationFrame(updateScrollMetrics);
+      }
+    };
+
+    updateScrollMetrics();
+    window.addEventListener("scroll", scheduleScrollUpdate, { passive: true });
+    window.addEventListener("resize", scheduleScrollUpdate, { passive: true });
+
     const handleToggle = () => {
       scheduleScan();
+      scheduleScrollUpdate();
     };
     document.addEventListener("toggle", handleToggle, {
       capture: true,
@@ -270,6 +308,7 @@ export function GlassEffectsObserver() {
     return () => {
       if (glassRafId !== null) window.cancelAnimationFrame(glassRafId);
       if (scanRafId !== null) window.cancelAnimationFrame(scanRafId);
+      if (scrollRafId !== null) window.cancelAnimationFrame(scrollRafId);
 
       clearLit(activeGlass);
       document.removeEventListener("pointermove", handlePointerMove);
@@ -281,6 +320,8 @@ export function GlassEffectsObserver() {
       document.removeEventListener("touchstart", handleTouchStart);
       document.removeEventListener("touchmove", handleTouchMove);
       window.removeEventListener("blur", handleDocumentMouseLeave);
+      window.removeEventListener("scroll", scheduleScrollUpdate);
+      window.removeEventListener("resize", scheduleScrollUpdate);
 
       document.removeEventListener("toggle", handleToggle, { capture: true });
       motionQuery?.removeEventListener("change", handleMotionChange);

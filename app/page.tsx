@@ -18,14 +18,18 @@ import { Footer } from '@/components/sections/Footer'
 export default function Home() {
   return (
     <IntroAnimation>
+      <div
+        aria-hidden="true"
+        className="spectral-progress pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px]"
+      />
       <GlassEffectsObserver />
       <CursorCanvas />
       <NavBar />
 
-      <main className="relative bg-[#06060a] text-[#ededed]">
+      <main className="relative bg-(--surface-void) text-(--ink-primary) transition-colors duration-300">
         <HeroGateway />
 
-        <div className="relative overflow-x-clip bg-[#06060a]">
+        <div className="relative overflow-x-clip bg-(--surface-void) transition-colors duration-300">
           {/* Sticky viewport optical backdrop: dotted matrix + ambient drifting glows */}
           <div
             aria-hidden="true"
@@ -35,15 +39,15 @@ export default function Home() {
               <div className="backdrop-grid absolute inset-0 opacity-70" />
               <div
                 className="glow-blob absolute -left-24 top-1/4 size-80 will-change-transform motion-safe:animate-drift-1 sm:size-[28rem]"
-                style={{ '--c': 'rgb(79 70 229 / 0.16)' } as CSSProperties}
+                style={{ '--c': 'var(--blob-body-1)' } as CSSProperties}
               />
               <div
                 className="glow-blob absolute -right-24 bottom-1/4 size-72 will-change-transform motion-safe:animate-drift-2 sm:size-[26rem]"
-                style={{ '--c': 'rgb(14 165 233 / 0.12)' } as CSSProperties}
+                style={{ '--c': 'var(--blob-body-2)' } as CSSProperties}
               />
               <div
                 className="glow-blob absolute left-1/3 top-0 size-64 will-change-transform motion-safe:animate-drift-3"
-                style={{ '--c': 'rgb(192 38 211 / 0.11)' } as CSSProperties}
+                style={{ '--c': 'var(--blob-body-3)' } as CSSProperties}
               />
             </div>
           </div>

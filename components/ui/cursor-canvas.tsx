@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useTheme } from "next-themes";
 
 interface NodePoint {
   x: number;
@@ -23,10 +24,30 @@ interface TrailConfig {
   tension: number;
   targetFPS: number;
   lineWidth: number;
-  opacity: number;
+  darkOpacity: number;
+  lightOpacity: number;
 }
 
 const POINTER_INACTIVITY_MS = 2200;
+
+function subscribeThemeClass(onStoreChange: () => void): () => void {
+  if (typeof document === "undefined") return () => {};
+  const observer = new MutationObserver(onStoreChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  return () => observer.disconnect();
+}
+
+function getIsDarkSnapshot(): boolean {
+  if (typeof document === "undefined") return true;
+  return document.documentElement.classList.contains("dark");
+}
+
+function getIsDarkServerSnapshot(): boolean {
+  return true;
+}
 
 function getTrailConfig(width: number): TrailConfig {
   const isTouchOnly =
@@ -42,7 +63,8 @@ function getTrailConfig(width: number): TrailConfig {
     tension: 0.99,
     targetFPS: isMobile ? 32 : 60,
     lineWidth: isMobile ? 3 : 3.5,
-    opacity: isMobile ? 0.016 : 0.014,
+    darkOpacity: isMobile ? 0.016 : 0.014,
+    lightOpacity: isMobile ? 0.026 : 0.022,
   };
 }
 
@@ -94,6 +116,18 @@ function computeAutonomousTarget(
 
 export function CursorCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { resolvedTheme } = useTheme();
+  const domIsDark = useSyncExternalStore(
+    subscribeThemeClass,
+    getIsDarkSnapshot,
+    getIsDarkServerSnapshot
+  );
+  const isDark = resolvedTheme ? resolvedTheme === "dark" : domIsDark;
+  const isDarkRef = useRef(isDark);
+
+  useEffect(() => {
+    isDarkRef.current = isDark;
+  }, [isDark]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -195,13 +229,17 @@ export function CursorCanvas() {
     prewarmLines();
 
     const drawLines = (hue: number) => {
+      const dark = isDarkRef.current;
       ctx.globalCompositeOperation = "source-over";
       ctx.clearRect(0, 0, width + 2, height + 2);
-      ctx.globalCompositeOperation = "lighter";
+      ctx.globalCompositeOperation = dark ? "lighter" : "source-over";
 
-      const effectiveOpacity =
-        mode === "auto" ? config.opacity * 0.7 : config.opacity;
-      ctx.strokeStyle = `hsla(${Math.round(hue)}, 100%, 55%, ${effectiveOpacity})`;
+      const baseOpacity = dark ? config.darkOpacity : config.lightOpacity;
+      const effectiveOpacity = mode === "auto" ? baseOpacity * 0.7 : baseOpacity;
+      const normalizedHue = ((Math.round(hue) % 360) + 360) % 360;
+      ctx.strokeStyle = dark
+        ? `hsla(${normalizedHue}, 100%, 58%, ${effectiveOpacity})`
+        : `hsla(${normalizedHue}, 88%, 44%, ${effectiveOpacity})`;
       ctx.lineWidth = config.lineWidth;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
@@ -376,7 +414,7 @@ export function CursorCanvas() {
       ref={canvasRef}
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[4] h-full w-full"
-      style={{ mixBlendMode: "screen" }}
+      style={{ mixBlendMode: isDark ? "screen" : "normal" }}
     />
   );
 }

@@ -40,6 +40,8 @@ export interface PrismRay {
   id: string;
   label: string;
   color: string;
+  lightColor: string;
+  href: string;
 }
 
 export interface HeroGatewayCard {
@@ -206,13 +208,55 @@ export const HERO_TYPING_ROLES: string[] = [
 ];
 
 export const PRISM_RAYS: PrismRay[] = [
-  { id: "cse-student", label: "CSE Student", color: "#ff4d5e" },
-  { id: "software-builder", label: "Software Builder", color: "#ff9a3c" },
-  { id: "ai-machine-vision", label: "AI & Machine Vision", color: "#ffd84d" },
-  { id: "robotics-controls", label: "Robotics & Controls", color: "#4ade80" },
-  { id: "ai-data-trainer", label: "AI Data Trainer", color: "#38bdf8" },
-  { id: "qa-associate", label: "QA Associate", color: "#6d7cff" },
-  { id: "rd-executive", label: "R&D Executive", color: "#c084fc" },
+  {
+    id: "cse-student",
+    label: "CSE Student",
+    color: "#ff4d5e",
+    lightColor: "#dc2626",
+    href: "#education",
+  },
+  {
+    id: "software-builder",
+    label: "Software Builder",
+    color: "#ff9a3c",
+    lightColor: "#d97706",
+    href: "#projects",
+  },
+  {
+    id: "ai-machine-vision",
+    label: "AI & Machine Vision",
+    color: "#ffd84d",
+    lightColor: "#ca8a04",
+    href: "#projects",
+  },
+  {
+    id: "robotics-controls",
+    label: "Robotics & Controls",
+    color: "#4ade80",
+    lightColor: "#059669",
+    href: "#experience",
+  },
+  {
+    id: "ai-data-trainer",
+    label: "AI Data Trainer",
+    color: "#38bdf8",
+    lightColor: "#0284c7",
+    href: "#experience",
+  },
+  {
+    id: "qa-associate",
+    label: "QA Associate",
+    color: "#6d7cff",
+    lightColor: "#4f46e5",
+    href: "#experience",
+  },
+  {
+    id: "rd-executive",
+    label: "R&D Executive",
+    color: "#c084fc",
+    lightColor: "#7c3aed",
+    href: "#experience",
+  },
 ];
 
 export const MARQUEE_ROLES: string[] = [

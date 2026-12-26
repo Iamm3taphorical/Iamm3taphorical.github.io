@@ -19,36 +19,36 @@ import { SITE_IDENTITY, type ProfileLink } from '@/lib/portfolio-data'
 
 const PROFILE_VISUALS: Record<
   Exclude<ProfileLink['id'], 'email'>,
-  { icon: LucideIcon; accent: string; subtitle: string }
+  { icon: LucideIcon; accentClass: string; subtitle: string }
 > = {
   linkedin: {
     icon: Linkedin,
-    accent: '#38bdf8',
+    accentClass: '[--card-accent:var(--badge-sky-text)]',
     subtitle: 'Experience, credentials & updates',
   },
   github: {
     icon: Github,
-    accent: '#a5b4fc',
+    accentClass: '[--card-accent:var(--badge-indigo-text)]',
     subtitle: 'Source repositories & open-source builds',
   },
   codeforces: {
     icon: Code2,
-    accent: '#ff4d5e',
+    accentClass: '[--card-accent:#dc2626] dark:[--card-accent:#ff4d5e]',
     subtitle: 'Competitive programming handle',
   },
   leetcode: {
     icon: Trophy,
-    accent: '#ff9a3c',
+    accentClass: '[--card-accent:#d97706] dark:[--card-accent:#ff9a3c]',
     subtitle: 'Algorithm & DSA problem solving',
   },
   hackerrank: {
     icon: Terminal,
-    accent: '#4ade80',
+    accentClass: '[--card-accent:var(--badge-emerald-text)]',
     subtitle: 'Coding challenges & skill tracks',
   },
   bucc: {
     icon: Award,
-    accent: '#c084fc',
+    accentClass: '[--card-accent:#7c3aed] dark:[--card-accent:#c084fc]',
     subtitle: 'BRAC University Computer Club member profile',
   },
 }
@@ -100,45 +100,45 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="relative scroll-mt-24 border-t border-dashed border-white/10 py-24 sm:py-32"
+      className="relative scroll-mt-24 border-t border-dashed border-(--border-dashed) py-24 sm:py-32"
     >
       <div className="mx-auto w-full max-w-6xl px-6 sm:px-10">
         <div data-reveal="">
-          <p className="label-mono text-white/50">
+          <p className="label-mono text-(--ink-muted)">
             <span className="text-(--accent)">09</span> / Contact
           </p>
-          <h2 className="headline mt-3 text-3xl text-white sm:text-5xl">
+          <h2 className="headline mt-3 text-3xl text-(--ink-primary) sm:text-5xl">
             Get In Touch
           </h2>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/60 sm:text-base">
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-(--ink-muted) sm:text-base">
             Open to collaborations in robotics, computer vision, AI engineering, and
             full-stack software development.
           </p>
         </div>
 
-        {/* Primary Email + Location Obsidian Hub */}
+        {/* Primary Email + Location Hub */}
         <div
           data-glass="true"
           data-reveal=""
-          className="relative mt-12 overflow-hidden rounded-3xl border border-white/15 bg-white/[0.04] p-6 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_28px_60px_-28px_rgba(0,0,0,0.8)] sm:p-8 lg:p-10"
+          className="relative mt-12 overflow-hidden rounded-3xl border border-(--border-glass) bg-(--surface-glass) p-6 backdrop-blur-xl shadow-(--shadow-card) transition-colors duration-300 sm:p-8 lg:p-10"
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-(--hairline-top) to-transparent"
           />
 
           <div className="relative z-[2] flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-white/70">
+              <div className="inline-flex items-center gap-2 rounded-full border border-(--border-glass) bg-(--surface-pill) px-3 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-(--ink-secondary)">
                 <MapPin className="size-3.5 text-(--accent)" aria-hidden="true" />
                 <span>{SITE_IDENTITY.location}</span>
               </div>
 
               <div>
-                <p className="label-mono text-white/45">Direct Email</p>
+                <p className="label-mono text-(--ink-subtle)">Direct Email</p>
                 <a
                   href={`mailto:${SITE_IDENTITY.email}`}
-                  className="mt-1.5 inline-block break-all font-display text-xl font-light tracking-tight text-white transition-colors hover:text-(--accent) sm:text-2xl lg:text-3xl"
+                  className="mt-1.5 inline-block break-all font-display text-xl font-light tracking-tight text-(--ink-primary) transition-colors hover:text-(--accent) sm:text-2xl lg:text-3xl"
                 >
                   {SITE_IDENTITY.email}
                 </a>
@@ -148,7 +148,7 @@ export function ContactSection() {
             <div className="flex flex-wrap items-center gap-3">
               <a
                 href={`mailto:${SITE_IDENTITY.email}?subject=Collaboration%20Inquiry`}
-                className="inline-flex items-center gap-2 rounded-full border border-(--accent)/50 bg-(--accent)/15 px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-white transition-all duration-200 hover:border-(--accent)/80 hover:bg-(--accent)/25"
+                className="inline-flex items-center gap-2 rounded-full border border-(--badge-indigo-border) bg-(--badge-indigo-bg) px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-(--badge-indigo-text) transition-all duration-200 hover:border-(--accent) hover:bg-(--accent)/20"
               >
                 <Mail className="size-4" aria-hidden="true" />
                 <span>Send Email</span>
@@ -158,16 +158,20 @@ export function ContactSection() {
                 type="button"
                 onClick={handleCopyEmail}
                 aria-live="polite"
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-white/85 transition-colors hover:border-white/30 hover:bg-white/[0.1] hover:text-white"
+                className={`inline-flex items-center gap-2 rounded-full border px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors ${
+                  copied
+                    ? 'border-(--badge-emerald-border) bg-(--badge-emerald-bg) text-(--badge-emerald-text)'
+                    : 'border-(--border-glass) bg-(--surface-pill) text-(--ink-secondary) hover:border-(--border-glass-hover) hover:bg-(--surface-pill-hover) hover:text-(--ink-primary)'
+                }`}
               >
                 {copied ? (
                   <>
-                    <Check className="size-4 text-[#4ade80]" aria-hidden="true" />
-                    <span className="text-[#4ade80]">Copied to clipboard</span>
+                    <Check className="size-4 text-(--badge-emerald-text)" aria-hidden="true" />
+                    <span className="text-(--badge-emerald-text)">Copied to clipboard</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="size-4 text-white/65" aria-hidden="true" />
+                    <Copy className="size-4 text-(--ink-muted)" aria-hidden="true" />
                     <span>Copy Address</span>
                   </>
                 )}
@@ -195,21 +199,22 @@ export function ContactSection() {
                     '--reveal-delay': `${idx * 0.04}s`,
                   } as React.CSSProperties
                 }
-                className="group relative flex items-center justify-between gap-4 overflow-hidden rounded-3xl border border-white/15 bg-white/[0.04] p-5 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_20px_50px_-24px_rgba(0,0,0,0.7)] transition-[transform,border-color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.07] motion-reduce:hover:translate-y-0"
+                className={`group relative flex items-center justify-between gap-4 overflow-hidden rounded-3xl border border-(--border-glass) bg-(--surface-glass) p-5 backdrop-blur-xl shadow-(--shadow-card) transition-[transform,border-color,background-color,color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-(--border-glass-hover) hover:bg-(--surface-glass-hover) motion-reduce:hover:translate-y-0 ${meta.accentClass}`}
               >
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-75"
                   style={{
-                    background: `linear-gradient(90deg, transparent 10%, ${meta.accent} 50%, transparent 90%)`,
+                    background:
+                      'linear-gradient(90deg, transparent 10%, var(--card-accent) 50%, transparent 90%)',
                   }}
                 />
 
                 <div className="relative z-[2] flex min-w-0 items-center gap-4">
                   <span
-                    className="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl border border-white/12 bg-white/[0.05] text-white/80 transition-colors group-hover:border-white/25 group-hover:text-white"
+                    className="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl border border-(--border-glass) bg-(--surface-pill) text-(--ink-secondary) transition-colors group-hover:border-(--border-glass-hover) group-hover:text-(--ink-primary)"
                     style={{
-                      boxShadow: `0 0 24px -10px ${meta.accent}`,
+                      boxShadow: '0 0 24px -10px var(--card-accent)',
                     }}
                   >
                     <Icon className="size-4" aria-hidden="true" />
@@ -217,19 +222,19 @@ export function ContactSection() {
 
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <h3 className="font-display text-sm font-light tracking-tight text-white sm:text-base">
+                      <h3 className="font-display text-sm font-light tracking-tight text-(--ink-primary) sm:text-base">
                         {profile.label}
                       </h3>
-                      <span className="truncate font-mono text-[11px] text-white/45">
+                      <span className="truncate font-mono text-[11px] text-(--ink-subtle)">
                         {profile.handle}
                       </span>
                     </div>
-                    <p className="mt-1 truncate text-xs text-white/55">{meta.subtitle}</p>
+                    <p className="mt-1 truncate text-xs text-(--ink-muted)">{meta.subtitle}</p>
                   </div>
                 </div>
 
                 <ArrowUpRight
-                  className="relative z-[2] size-4 shrink-0 text-white/50 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
+                  className="relative z-[2] size-4 shrink-0 text-(--ink-subtle) transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-(--ink-primary)"
                   aria-hidden="true"
                 />
               </a>

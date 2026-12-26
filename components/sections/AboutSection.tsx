@@ -35,14 +35,14 @@ export function AboutSection() {
   return (
     <section
       id="about"
-      className="relative border-t border-dashed border-white/10 py-24 sm:py-32"
+      className="relative border-t border-dashed border-(--border-dashed) py-24 sm:py-32"
     >
       <div className="mx-auto max-w-6xl px-6 sm:px-10">
         <div data-reveal="" className="mb-12 sm:mb-16">
-          <p className="label-mono text-white/50">
-            <span className="text-[var(--accent)]">01</span> / About
+          <p className="label-mono text-(--ink-muted)">
+            <span className="text-(--accent)">01</span> / About
           </p>
-          <h2 className="headline mt-3 text-3xl text-white sm:text-5xl">
+          <h2 className="headline mt-3 text-3xl text-(--ink-primary) sm:text-5xl">
             About Me
           </h2>
         </div>
@@ -58,8 +58,8 @@ export function AboutSection() {
                   key={paragraph}
                   className={
                     index === 0
-                      ? "text-base leading-relaxed text-white/90 sm:text-lg"
-                      : "text-base leading-relaxed text-white/65 sm:text-[17px]"
+                      ? "text-base leading-relaxed text-(--ink-primary) sm:text-lg"
+                      : "text-base leading-relaxed text-(--ink-secondary) sm:text-[17px]"
                   }
                 >
                   {paragraph}
@@ -68,7 +68,7 @@ export function AboutSection() {
             </div>
 
             <div>
-              <p className="label-mono mb-3.5 text-white/45">
+              <p className="label-mono mb-3.5 text-(--ink-muted)">
                 Verified Profiles
               </p>
               <div className="flex flex-wrap gap-2.5">
@@ -82,16 +82,16 @@ export function AboutSection() {
                       href={profile.url}
                       target={isExternal ? "_blank" : undefined}
                       rel={isExternal ? "noopener noreferrer" : undefined}
-                      className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs text-white/80 backdrop-blur-md transition-[border-color,background-color,color,transform] duration-300 hover:-translate-y-0.5 hover:border-white/30 hover:bg-white/[0.09] hover:text-white"
+                      className="group inline-flex items-center gap-2 rounded-full border border-(--border-glass) bg-(--surface-pill) px-3.5 py-2 text-xs font-medium text-(--ink-secondary) backdrop-blur-md transition-[border-color,background-color,color,transform] duration-300 hover:-translate-y-0.5 hover:border-(--border-glass-hover) hover:bg-(--surface-pill-hover) hover:text-(--ink-primary)"
                     >
                       <Icon
                         aria-hidden="true"
-                        className="size-3.5 text-[var(--accent)] transition-transform duration-300 group-hover:scale-110"
+                        className="size-3.5 text-(--accent) transition-transform duration-300 group-hover:scale-110"
                       />
                       <span>{profile.label}</span>
                       <ArrowUpRight
                         aria-hidden="true"
-                        className="size-3 text-white/40 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white/80"
+                        className="size-3 text-(--ink-muted) transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-(--ink-primary)"
                       />
                     </a>
                   );
@@ -109,46 +109,46 @@ export function AboutSection() {
 
             <div
               data-glass="true"
-              className="relative overflow-hidden rounded-3xl border border-white/15 bg-white/[0.04] p-6 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_20px_50px_-24px_rgba(0,0,0,0.7)] sm:p-7"
+              className="relative overflow-hidden rounded-3xl border border-(--border-glass) bg-(--surface-glass) p-6 shadow-(--shadow-card) backdrop-blur-xl sm:p-7"
             >
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent"
+                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-(--hairline-top) to-transparent"
               />
 
-              <p className="label-mono text-white/55">Academic & Base</p>
+              <p className="label-mono text-(--ink-muted)">Academic & Base</p>
 
-              <dl className="mt-5 divide-y divide-dashed divide-white/10 text-sm">
+              <dl className="mt-5 divide-y divide-dashed divide-(--border-dashed) text-sm">
                 <div className="pb-4">
-                  <dt className="label-mono flex items-center gap-2 text-white/45">
+                  <dt className="label-mono flex items-center gap-2 text-(--ink-muted)">
                     <GraduationCap
                       aria-hidden="true"
-                      className="size-3.5 text-[var(--accent)]"
+                      className="size-3.5 text-(--accent)"
                     />
                     Degree
                   </dt>
-                  <dd className="mt-1.5 font-medium text-white/90">
+                  <dd className="mt-1.5 font-medium text-(--ink-primary)">
                     {currentEducation.degree}
                   </dd>
-                  <dd className="mt-1 font-mono text-xs text-white/50">
+                  <dd className="mt-1 font-mono text-xs text-(--ink-muted)">
                     {currentEducation.period}
                   </dd>
                 </div>
 
                 <div className="py-4">
-                  <dt className="label-mono text-white/45">Affiliation</dt>
-                  <dd className="mt-1.5 font-medium text-white/90">
+                  <dt className="label-mono text-(--ink-muted)">Affiliation</dt>
+                  <dd className="mt-1.5 font-medium text-(--ink-primary)">
                     {currentEducation.url ? (
                       <a
                         href={currentEducation.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
+                        className="inline-flex items-center gap-1.5 underline-offset-4 transition-colors hover:text-(--accent) hover:underline"
                       >
                         <span>{currentEducation.institution}</span>
                         <ArrowUpRight
                           aria-hidden="true"
-                          className="size-3.5 text-white/50"
+                          className="size-3.5 text-(--ink-muted)"
                         />
                       </a>
                     ) : (
@@ -158,14 +158,14 @@ export function AboutSection() {
                 </div>
 
                 <div className="pt-4">
-                  <dt className="label-mono flex items-center gap-2 text-white/45">
+                  <dt className="label-mono flex items-center gap-2 text-(--ink-muted)">
                     <MapPin
                       aria-hidden="true"
-                      className="size-3.5 text-[var(--accent)]"
+                      className="size-3.5 text-(--accent)"
                     />
                     Location
                   </dt>
-                  <dd className="mt-1.5 font-medium text-white/90">
+                  <dd className="mt-1.5 font-medium text-(--ink-primary)">
                     {SITE_IDENTITY.location}
                   </dd>
                 </div>

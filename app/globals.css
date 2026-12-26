@@ -2,26 +2,178 @@
 
 @plugin "tailwindcss-animate";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @property --glow-accent {
   syntax: "<color>";
   inherits: true;
   initial-value: #a5b4fc;
 }
 
+/* Light Mode — Alabaster Optical Studio */
 :root {
-  --background: #06060a;
-  --foreground: #ededed;
+  color-scheme: light;
+
+  /* Surfaces */
+  --surface-void: #f5f7fc;
+  --surface-elevated: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --surface-glass-hover: rgba(255, 255, 255, 0.90);
+  --surface-pill: rgba(15, 23, 42, 0.045);
+  --surface-pill-hover: rgba(15, 23, 42, 0.085);
+  --surface-nav: rgba(245, 247, 252, 0.82);
+
+  /* Typography & Ink */
+  --ink-primary: #0f172a;
+  --ink-secondary: rgba(15, 23, 42, 0.82);
+  --ink-muted: rgba(15, 23, 42, 0.64);
+  --ink-subtle: rgba(15, 23, 42, 0.48);
+
+  /* Borders & Hairlines */
+  --border-glass: rgba(15, 23, 42, 0.10);
+  --border-glass-hover: rgba(15, 23, 42, 0.22);
+  --border-dashed: rgba(15, 23, 42, 0.12);
+  --hairline-top: rgba(79, 70, 229, 0.28);
+
+  /* Optical Accents */
+  --accent: #4f46e5;
+  --glow-accent: #4f46e5;
+
+  /* Grid, Shadows & Chromatic Glass Rim */
+  --grid-dot: rgba(15, 23, 42, 0.14);
+  --shadow-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.04),
+    0 20px 50px -24px rgba(15, 23, 42, 0.14),
+    0 4px 16px -6px rgba(15, 23, 42, 0.06);
+  --glass-spot: rgba(79, 70, 229, 0.065);
+  --glass-rim-center: rgba(15, 23, 42, 0.36);
+  --glass-rim-a: rgba(225, 29, 72, 0.56);
+  --glass-rim-b: rgba(2, 132, 199, 0.56);
+
+  /* Ambient Studio Glow Blobs */
+  --blob-hero-1: rgb(20 184 166 / 0.14);
+  --blob-hero-2: rgb(99 102 241 / 0.12);
+  --blob-hero-3: rgb(245 158 11 / 0.12);
+  --blob-body-1: rgb(99 102 241 / 0.10);
+  --blob-body-2: rgb(14 165 233 / 0.09);
+  --blob-body-3: rgb(192 38 211 / 0.08);
+
+  /* High-Contrast Semantic Badges */
+  --badge-emerald-bg: rgba(16, 185, 129, 0.12);
+  --badge-emerald-border: rgba(5, 150, 105, 0.28);
+  --badge-emerald-text: #047857;
+
+  --badge-sky-bg: rgba(14, 165, 233, 0.12);
+  --badge-sky-border: rgba(2, 132, 199, 0.28);
+  --badge-sky-text: #0369a1;
+
+  --badge-indigo-bg: rgba(99, 102, 241, 0.12);
+  --badge-indigo-border: rgba(79, 70, 229, 0.28);
+  --badge-indigo-text: #4338ca;
+
+  --badge-amber-bg: rgba(245, 158, 11, 0.14);
+  --badge-amber-border: rgba(217, 119, 6, 0.30);
+  --badge-amber-text: #b45309;
+
+  /* Hero Name Gradient & Marquee */
+  --name-grad-from: #0f172a;
+  --name-grad-to: rgba(15, 23, 42, 0.62);
+  --marquee-bg: rgba(255, 255, 255, 0.56);
+
+  /* Scroll-Linked Spectral Tracking */
+  --scroll-progress: 0;
+  --scroll-hue: 230deg;
+
+  /* Legacy Alias Mapping */
+  --background: var(--surface-void);
+  --foreground: var(--ink-primary);
+  --glow-1: var(--blob-body-1);
+  --glow-2: var(--blob-body-3);
+  --glow-3: var(--blob-body-2);
+}
+
+/* Dark Mode — Obsidian Prism */
+.dark {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --surface-void: #06060a;
+  --surface-elevated: #0c0d14;
+  --surface-glass: rgba(255, 255, 255, 0.045);
+  --surface-glass-hover: rgba(255, 255, 255, 0.08);
+  --surface-pill: rgba(255, 255, 255, 0.055);
+  --surface-pill-hover: rgba(255, 255, 255, 0.11);
+  --surface-nav: rgba(10, 10, 16, 0.78);
+
+  /* Typography & Ink */
+  --ink-primary: #f4f6ff;
+  --ink-secondary: rgba(244, 246, 255, 0.78);
+  --ink-muted: rgba(244, 246, 255, 0.58);
+  --ink-subtle: rgba(244, 246, 255, 0.42);
+
+  /* Borders & Hairlines */
+  --border-glass: rgba(255, 255, 255, 0.14);
+  --border-glass-hover: rgba(255, 255, 255, 0.28);
+  --border-dashed: rgba(255, 255, 255, 0.12);
+  --hairline-top: rgba(255, 255, 255, 0.45);
+
+  /* Optical Accents */
   --accent: #a5b4fc;
   --glow-accent: #a5b4fc;
-  --glow-1: #4f46e540;
-  --glow-2: #c026d333;
-  --glow-3: #0ea5e926;
-  color-scheme: dark;
+
+  /* Grid, Shadows & Chromatic Glass Rim */
+  --grid-dot: rgba(255, 255, 255, 0.09);
+  --shadow-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+    0 24px 60px -26px rgba(0, 0, 0, 0.88);
+  --glass-spot: rgba(255, 255, 255, 0.075);
+  --glass-rim-center: #ffffff;
+  --glass-rim-a: #ff5a6e;
+  --glass-rim-b: #5abeff;
+
+  /* Ambient Luminous Blobs */
+  --blob-hero-1: rgb(15 118 110 / 0.30);
+  --blob-hero-2: rgb(71 85 105 / 0.25);
+  --blob-hero-3: rgb(180 83 9 / 0.20);
+  --blob-body-1: rgb(79 70 229 / 0.16);
+  --blob-body-2: rgb(14 165 233 / 0.12);
+  --blob-body-3: rgb(192 38 211 / 0.11);
+
+  /* Luminous Semantic Badges */
+  --badge-emerald-bg: rgba(52, 211, 153, 0.10);
+  --badge-emerald-border: rgba(52, 211, 153, 0.26);
+  --badge-emerald-text: #6ee7b7;
+
+  --badge-sky-bg: rgba(56, 189, 248, 0.10);
+  --badge-sky-border: rgba(56, 189, 248, 0.26);
+  --badge-sky-text: #7dd3fc;
+
+  --badge-indigo-bg: rgba(129, 140, 248, 0.10);
+  --badge-indigo-border: rgba(129, 140, 248, 0.26);
+  --badge-indigo-text: #a5b4fc;
+
+  --badge-amber-bg: rgba(251, 191, 36, 0.10);
+  --badge-amber-border: rgba(251, 191, 36, 0.26);
+  --badge-amber-text: #fcd34d;
+
+  /* Hero Name Gradient & Marquee */
+  --name-grad-from: #ffffff;
+  --name-grad-to: rgba(255, 255, 255, 0.55);
+  --marquee-bg: rgba(0, 0, 0, 0.16);
+
+  /* Legacy Alias Mapping */
+  --background: var(--surface-void);
+  --foreground: var(--ink-primary);
+  --glow-1: var(--blob-body-1);
+  --glow-2: var(--blob-body-3);
+  --glow-3: var(--blob-body-2);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--surface-void);
+  --color-foreground: var(--ink-primary);
   --color-accent: var(--accent);
 
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
@@ -40,6 +192,15 @@
   --animate-drift-1: drift-1 26s ease-in-out infinite alternate;
   --animate-drift-2: drift-2 32s ease-in-out infinite alternate;
   --animate-drift-3: drift-3 38s ease-in-out infinite alternate;
+}
+
+@layer base {
+  [data-glass] {
+    transition:
+      background-color 300ms ease,
+      border-color 300ms ease,
+      color 300ms ease;
+  }
 }
 
 @layer utilities {
@@ -64,13 +225,61 @@
   }
 
   .glass {
-    background-image: linear-gradient(155deg, #ffffff12, #ffffff04 38%, #ffffff08);
-    border: 1px solid #ffffff17;
-    box-shadow:
-      inset 0 1px #ffffff21,
-      inset 0 -1px #ffffff08,
-      inset 0 0 32px #ffffff03,
-      0 28px 60px -30px #000000f2;
+    background-color: var(--surface-glass);
+    background-image: linear-gradient(
+      155deg,
+      var(--glass-spot),
+      transparent 58%
+    );
+    border: 1px solid var(--border-glass);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    transition:
+      background-color 300ms ease,
+      border-color 300ms ease,
+      color 300ms ease,
+      box-shadow 300ms ease;
+  }
+
+  .spectral-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 60;
+    pointer-events: none;
+    transform-origin: left center;
+    transform: scaleX(var(--scroll-progress, 0));
+    background: linear-gradient(
+      90deg,
+      #dc2626 0%,
+      #d97706 17%,
+      #ca8a04 34%,
+      #059669 50%,
+      #0284c7 67%,
+      #4f46e5 84%,
+      #7c3aed 100%
+    );
+    box-shadow: 0 1px 8px hsl(var(--scroll-hue, 230deg) 80% 48% / 0.25);
+    opacity: 0.88;
+    transition: opacity 300ms ease;
+    will-change: transform;
+  }
+
+  .dark .spectral-progress {
+    background: linear-gradient(
+      90deg,
+      #ff4d5e 0%,
+      #ff9a3c 17%,
+      #ffd84d 34%,
+      #4ade80 50%,
+      #38bdf8 67%,
+      #6d7cff 84%,
+      #c084fc 100%
+    );
+    box-shadow: 0 0 12px hsl(var(--scroll-hue, 230deg) 90% 66% / 0.45);
   }
 }
 
@@ -78,7 +287,11 @@
 html {
   scroll-behavior: smooth;
   scrollbar-gutter: stable;
-  background-color: var(--background);
+  background-color: var(--surface-void);
+  color: var(--ink-primary);
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -88,17 +301,22 @@ html {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background-color: var(--surface-void);
+  color: var(--ink-primary);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  transition:
+    background-color 300ms ease,
+    border-color 300ms ease,
+    color 300ms ease;
 }
 
 ::selection {
-  background: rgba(165, 180, 252, 0.28);
-  color: #ffffff;
+  background: rgba(79, 70, 229, 0.22);
+  background: color-mix(in oklab, var(--accent) 26%, transparent);
+  color: var(--ink-primary);
 }
 
 :focus-visible {
@@ -115,17 +333,19 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--border-glass-hover);
   border-radius: 9999px;
+  transition: background-color 300ms ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(165, 180, 252, 0.4);
+  background: var(--accent);
 }
 
 /* Ambient radial glow orbs */
 .glow-blob {
   container-type: size;
+  transition: opacity 300ms ease;
 }
 
 .glow-blob::before {
@@ -175,7 +395,7 @@ body {
 [data-glass]::before {
   background: radial-gradient(
     22rem circle at var(--glass-x, -50%) var(--glass-y, -50%),
-    #ffffff12,
+    var(--glass-spot),
     transparent 70%
   );
 }
@@ -184,9 +404,21 @@ body {
   z-index: 1;
   padding: 1px;
   background:
-    radial-gradient(9rem circle at var(--glass-x, -50%) var(--glass-y, -50%), #fff, transparent 55%),
-    radial-gradient(13rem circle at calc(var(--glass-x, -50%) - 2.5rem) var(--glass-y, -50%), #ff5a6e, transparent 65%),
-    radial-gradient(13rem circle at calc(var(--glass-x, -50%) + 2.5rem) var(--glass-y, -50%), #5abeff, transparent 65%);
+    radial-gradient(
+      9rem circle at var(--glass-x, -50%) var(--glass-y, -50%),
+      var(--glass-rim-center),
+      transparent 55%
+    ),
+    radial-gradient(
+      13rem circle at calc(var(--glass-x, -50%) - 2.5rem) var(--glass-y, -50%),
+      var(--glass-rim-a),
+      transparent 65%
+    ),
+    radial-gradient(
+      13rem circle at calc(var(--glass-x, -50%) + 2.5rem) var(--glass-y, -50%),
+      var(--glass-rim-b),
+      transparent 65%
+    );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
@@ -201,13 +433,14 @@ body {
 .backdrop-grid {
   -webkit-mask-image: radial-gradient(90% 75% at 50% 0, #000 10%, #0000 100%);
   mask-image: radial-gradient(90% 75% at 50% 0, #000 10%, #0000 100%);
+  transition: opacity 300ms ease;
 }
 
 .backdrop-grid::before {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(#ffffff17 1px, #0000 1.5px);
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1.5px);
   background-size: 28px 28px;
 }
 
