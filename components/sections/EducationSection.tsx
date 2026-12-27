@@ -9,7 +9,7 @@ export function EducationSection() {
       className="relative border-t border-dashed border-(--border-dashed) py-24 sm:py-32"
     >
       <div className="mx-auto max-w-6xl px-6 sm:px-10">
-        <div data-reveal="" className="mb-12 sm:mb-16">
+        <div data-reveal="" data-prism-motion="heading" className="mb-12 sm:mb-16">
           <p className="label-mono text-(--ink-muted)">
             <span className="text-(--accent)">03</span> / Education
           </p>

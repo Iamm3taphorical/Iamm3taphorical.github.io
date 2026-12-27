@@ -59,7 +59,7 @@ export function SkillsSection() {
       className="relative scroll-mt-24 border-t border-dashed border-(--border-dashed) py-24 sm:py-32"
     >
       <div className="mx-auto w-full max-w-6xl px-6 sm:px-10">
-        <div data-reveal="">
+        <div data-reveal="" data-prism-motion="heading">
           <p className="label-mono text-(--ink-muted)">
             <span className="text-(--accent)">05</span> / Skills
           </p>

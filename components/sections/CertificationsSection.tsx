@@ -145,6 +145,7 @@ export function CertificationsSection() {
       <div className="mx-auto w-full max-w-6xl px-6 sm:px-10">
         <div
           data-reveal=""
+          data-prism-motion="heading"
           className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between"
         >
           <div>

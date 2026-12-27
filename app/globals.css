@@ -935,6 +935,31 @@ html[data-js] [data-reveal="right"][data-revealed] {
   }
 }
 
+@keyframes prism-scroll-depth {
+  0% {
+    transform:
+      perspective(var(--prism-perspective, 1200px))
+      translate3d(var(--prism-entry-x, -26px), var(--prism-entry-y, 28px), var(--prism-entry-z, -44px))
+      rotateX(var(--prism-entry-rotate-x, -12deg))
+      rotateY(var(--prism-entry-rotate-y, -14deg))
+      rotateZ(-0.4deg)
+      scale(0.97);
+  }
+  22%,
+  78% {
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0) rotateY(0) rotateZ(0) scale(1);
+  }
+  100% {
+    transform:
+      perspective(var(--prism-perspective, 1200px))
+      translate3d(var(--prism-exit-x, 26px), var(--prism-exit-y, -24px), var(--prism-exit-z, -36px))
+      rotateX(var(--prism-exit-rotate-x, 10deg))
+      rotateY(var(--prism-exit-rotate-y, 14deg))
+      rotateZ(0.4deg)
+      scale(0.98);
+  }
+}
+
 @keyframes experience-prism-sheen {
   0% {
     opacity: 0;
@@ -1020,12 +1045,23 @@ html[data-js] [data-reveal="right"][data-revealed] {
   }
 }
 
-#projects .project-prism-card {
-  border-color: color-mix(in srgb, var(--project-accent) 28%, var(--border-glass));
+body [data-glass]:not(.experience-card-surface) {
+  --prism-accent: var(--card-accent, var(--project-accent, var(--accent)));
+  --prism-entry-x: -26px;
+  --prism-entry-y: 28px;
+  --prism-entry-z: -44px;
+  --prism-entry-rotate-x: -12deg;
+  --prism-entry-rotate-y: -14deg;
+  --prism-exit-x: 26px;
+  --prism-exit-y: -24px;
+  --prism-exit-z: -36px;
+  --prism-exit-rotate-x: 10deg;
+  --prism-exit-rotate-y: 14deg;
+  border-color: color-mix(in srgb, var(--prism-accent) 28%, var(--border-glass));
   background-image:
     radial-gradient(
       120% 100% at 0% 0%,
-      color-mix(in srgb, var(--project-accent) 20%, transparent),
+      color-mix(in srgb, var(--prism-accent) 20%, transparent),
       transparent 58%
     ),
     linear-gradient(
@@ -1037,35 +1073,47 @@ html[data-js] [data-reveal="right"][data-revealed] {
     );
   box-shadow:
     inset 0 1px 0 rgba(244, 251, 255, 0.24),
-    inset 0 -1px 0 color-mix(in srgb, var(--project-accent) 24%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--prism-accent) 24%, transparent),
     0 24px 60px rgba(0, 0, 0, 0.24),
-    0 0 28px color-mix(in srgb, var(--project-accent) 10%, transparent);
+    0 0 28px color-mix(in srgb, var(--prism-accent) 10%, transparent);
   isolation: isolate;
   transform-style: preserve-3d;
 }
 
-#projects .project-prism-card::before,
-#projects .project-prism-card::after {
+main [data-prism-motion="heading"] {
+  --prism-entry-x: -14px;
+  --prism-entry-y: 14px;
+  --prism-entry-z: -18px;
+  --prism-entry-rotate-x: -5deg;
+  --prism-entry-rotate-y: -7deg;
+  --prism-exit-x: 14px;
+  --prism-exit-y: -14px;
+  --prism-exit-z: -18px;
+  --prism-exit-rotate-x: 5deg;
+  --prism-exit-rotate-y: 7deg;
+}
+
+body [data-glass]:not(.experience-card-surface)::before,
+body [data-glass]:not(.experience-card-surface)::after {
   position: absolute;
   border-radius: inherit;
   pointer-events: none;
   content: "";
+  z-index: -1;
 }
 
-#projects .project-prism-card::before {
-  z-index: 0;
+body [data-glass]:not(.experience-card-surface)::before {
   inset: 0;
   background:
     linear-gradient(142deg, rgba(238, 250, 255, 0.12), transparent 26%),
     radial-gradient(
       90% 100% at 100% 100%,
-      color-mix(in srgb, var(--project-accent) 15%, transparent),
+      color-mix(in srgb, var(--prism-accent) 15%, transparent),
       transparent 66%
     );
 }
 
-#projects .project-prism-card::after {
-  z-index: 1;
+body [data-glass]:not(.experience-card-surface)::after {
   inset: 1px;
   border: 1px solid rgba(220, 243, 255, 0.13);
   background:
@@ -1083,25 +1131,35 @@ html[data-js] [data-reveal="right"][data-revealed] {
     );
 }
 
-#projects .project-prism-layer {
+body [data-glass]:not(.experience-card-surface) > .project-prism-layer {
   transform: translateZ(12px);
   transform-style: preserve-3d;
   transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  #projects .project-prism-card:hover .project-prism-layer,
-  #projects .project-prism-card:focus-within .project-prism-layer {
+  body [data-glass]:not(.experience-card-surface):hover > .project-prism-layer,
+  body [data-glass]:not(.experience-card-surface):focus-within > .project-prism-layer {
     transform: translateZ(22px);
   }
 
-  #projects .project-prism-card:hover {
-    border-color: color-mix(in srgb, var(--project-accent) 48%, var(--border-glass));
+  body [data-glass]:not(.experience-card-surface):hover,
+  body [data-glass]:not(.experience-card-surface):focus-within {
+    border-color: color-mix(in srgb, var(--prism-accent) 48%, var(--border-glass));
   }
 }
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    body [data-glass],
+    html[data-js] body [data-glass][data-reveal],
+    main [data-prism-motion],
+    html[data-js] main [data-prism-motion][data-reveal] {
+      animation: linear both prism-scroll-depth;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+
     #projects .project-carousel-step {
       view-timeline-name: --project-showcase;
       view-timeline-axis: block;
@@ -1215,6 +1273,34 @@ html[data-js] [data-reveal="right"][data-revealed] {
 }
 
 @media (max-width: 47.999rem) and (prefers-reduced-motion: no-preference) {
+  body [data-glass],
+  main [data-prism-motion] {
+    --prism-perspective: 900px;
+    --prism-entry-x: -8px;
+    --prism-entry-y: 14px;
+    --prism-entry-z: -24px;
+    --prism-entry-rotate-x: -4deg;
+    --prism-entry-rotate-y: -5deg;
+    --prism-exit-x: 8px;
+    --prism-exit-y: -12px;
+    --prism-exit-z: -20px;
+    --prism-exit-rotate-x: 4deg;
+    --prism-exit-rotate-y: 5deg;
+  }
+
+  main [data-prism-motion="heading"] {
+    --prism-entry-x: -8px;
+    --prism-entry-y: 10px;
+    --prism-entry-z: -12px;
+    --prism-entry-rotate-x: -3deg;
+    --prism-entry-rotate-y: -4deg;
+    --prism-exit-x: 8px;
+    --prism-exit-y: -10px;
+    --prism-exit-z: -12px;
+    --prism-exit-rotate-x: 3deg;
+    --prism-exit-rotate-y: 4deg;
+  }
+
   #projects [data-project-motion="showcase"] {
     --project-perspective: 1000px;
     --project-entry-rotate-x: -3deg;

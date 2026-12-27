@@ -256,6 +256,7 @@ export function ExperienceSection() {
       <div className="mx-auto max-w-6xl px-6 sm:px-10">
         <div
           data-reveal=""
+          data-prism-motion="heading"
           className="mb-10 flex flex-col gap-6 sm:mb-14 lg:flex-row lg:items-end lg:justify-between"
         >
           <div>

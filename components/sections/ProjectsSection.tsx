@@ -94,7 +94,7 @@ function ProjectCard({
           ? { '--reveal-delay': `${Math.min(revealIndex * 0.05, 0.35)}s` }
           : {}),
       } as CSSProperties}
-      className={`project-prism-card group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-(--border-glass) bg-(--surface-glass) backdrop-blur-xl shadow-(--shadow-card) transition-[transform,border-color,background-color,color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-(--border-glass-hover) hover:bg-(--surface-glass-hover) motion-reduce:hover:translate-y-0 ${
+      className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-(--border-glass) bg-(--surface-glass) backdrop-blur-xl shadow-(--shadow-card) transition-[transform,border-color,background-color,color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-(--border-glass-hover) hover:bg-(--surface-glass-hover) motion-reduce:hover:translate-y-0 ${
         featured ? 'p-6 sm:p-7' : 'p-5 sm:p-6'
       } ${className}`}
     >
@@ -225,6 +225,7 @@ export function ProjectsSection() {
       <div className="mx-auto w-full max-w-6xl px-6 sm:px-10">
         <div
           data-reveal=""
+          data-prism-motion="heading"
           className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between"
         >
           <div>
