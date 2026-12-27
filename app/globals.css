@@ -1338,6 +1338,10 @@ body [data-glass]:not(.experience-card-surface) > .project-prism-layer {
 }
 
 @media (pointer: coarse) {
+  .glow-blob {
+    animation: none;
+  }
+
   .backdrop-grid::before {
     bottom: 0;
     animation: none;

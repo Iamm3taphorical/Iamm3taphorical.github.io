@@ -164,6 +164,7 @@ export function CursorCanvas() {
     let lines = createLines(config, pos.x, pos.y);
     let rafId: number | null = null;
     let frameTimeoutId: number | null = null;
+    let scrollResumeTimeoutId: number | null = null;
     let lastFrameTime = performance.now();
 
     const updateStep = () => {
@@ -385,6 +386,17 @@ export function CursorCanvas() {
       }
     };
 
+    const handleScroll = () => {
+      stopLoop(true);
+      if (scrollResumeTimeoutId !== null) {
+        window.clearTimeout(scrollResumeTimeoutId);
+      }
+      scrollResumeTimeoutId = window.setTimeout(() => {
+        scrollResumeTimeoutId = null;
+        startLoop();
+      }, 180);
+    };
+
     const handleMotionChange = (event: MediaQueryListEvent) => {
       reducedMotion = event.matches;
       if (reducedMotion) {
@@ -409,6 +421,7 @@ export function CursorCanvas() {
       passive: true,
     });
     document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     motionQuery?.addEventListener("change", handleMotionChange);
 
     if (reducedMotion) {
@@ -419,8 +432,12 @@ export function CursorCanvas() {
 
     return () => {
       stopLoop(true);
+      if (scrollResumeTimeoutId !== null) {
+        window.clearTimeout(scrollResumeTimeoutId);
+      }
       window.removeEventListener("resize", resizeCanvas);
       window.removeEventListener("orientationchange", resizeCanvas);
+      window.removeEventListener("scroll", handleScroll);
       document.removeEventListener("pointermove", handlePointerMove);
       document.removeEventListener("mousemove", handleMouseMove);
       document.removeEventListener("touchstart", handleTouchStart);
