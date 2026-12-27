@@ -69,12 +69,14 @@ function ProjectCard({
   featured = false,
   animateReveal = true,
   revealIndex = 0,
+  scrollMotion,
   className = '',
 }: {
   project: ProjectItem
   featured?: boolean
   animateReveal?: boolean
   revealIndex?: number
+  scrollMotion?: 'showcase' | 'grid'
   className?: string
 }) {
   const meta = CATEGORY_META[project.category]
@@ -84,6 +86,7 @@ function ProjectCard({
   return (
     <article
       data-glass="true"
+      data-project-motion={scrollMotion}
       {...(animateReveal
         ? {
             'data-reveal': '',
@@ -215,8 +218,6 @@ export function ProjectsSection() {
       ? ADDITIONAL_PROJECTS
       : ADDITIONAL_PROJECTS.filter((p) => p.category === activeCategory)
 
-  const isDefaultAllFeatured = activeCategory === 'all' && filteredFeatured.length === 5
-
   return (
     <section
       id="projects"
@@ -274,46 +275,29 @@ export function ProjectsSection() {
           </div>
         </div>
 
-        {/* Featured Spotlight Grid */}
+        {/* Featured projects use the page's native scroll as a 3D carousel. */}
         {filteredFeatured.length > 0 && (
           <div className="mt-12">
             <div className="mb-5 flex items-center gap-3">
-              <span className="label-mono text-(--ink-muted)">Featured Spotlight</span>
+              <span className="label-mono text-(--ink-muted)">Featured Spotlight · Scroll to explore</span>
               <span
                 aria-hidden="true"
                 className="h-px flex-1 border-t border-dashed border-(--border-dashed)"
               />
             </div>
 
-            <div
-              className={`grid gap-5 ${
-                isDefaultAllFeatured
-                  ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-6'
-                  : filteredFeatured.length === 2
-                    ? 'grid-cols-1 md:grid-cols-2'
-                    : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
-              }`}
-            >
-              {filteredFeatured.map((project, idx) => {
-                const spanClass = isDefaultAllFeatured
-                  ? idx < 2
-                    ? 'lg:col-span-3'
-                    : idx === 4
-                      ? 'md:col-span-2 lg:col-span-2'
-                      : 'lg:col-span-2'
-                  : ''
-
-                return (
+            <div className="project-carousel-track" role="list" aria-label="Featured project showcase">
+              {filteredFeatured.map((project, idx) => (
+                <div className="project-carousel-step" key={project.id} role="listitem">
                   <ProjectCard
-                    key={project.id}
                     project={project}
                     featured
                     animateReveal={!hasFiltered}
                     revealIndex={idx}
-                    className={spanClass}
+                    scrollMotion="showcase"
                   />
-                )
-              })}
+                </div>
+              ))}
             </div>
           </div>
         )}
@@ -342,6 +326,7 @@ export function ProjectsSection() {
                   project={project}
                   animateReveal={!hasFiltered}
                   revealIndex={idx}
+                  scrollMotion="grid"
                 />
               ))}
             </div>

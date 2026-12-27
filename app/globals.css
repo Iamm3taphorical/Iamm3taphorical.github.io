@@ -883,6 +883,60 @@ html[data-js] [data-reveal="right"][data-revealed] {
   }
 }
 
+@keyframes project-card-carousel {
+  0% {
+    opacity: 0.18;
+    transform:
+      perspective(var(--project-perspective, 1400px))
+      translate3d(var(--project-entry-x, -3vw), var(--project-entry-depth, 36svh), -260px)
+      rotateX(var(--project-entry-rotate-x, -34deg))
+      rotateY(var(--project-entry-rotate-y, -12deg))
+      rotateZ(-2deg)
+      scale(0.78);
+  }
+  42% {
+    opacity: 1;
+    transform: perspective(1400px) translate3d(0, 0, 45px) rotateX(0) rotateY(0) rotateZ(0) scale(1);
+  }
+  58% {
+    opacity: 1;
+    transform: perspective(1400px) translate3d(0, 0, 45px) rotateX(0) rotateY(0) rotateZ(0) scale(1);
+  }
+  100% {
+    opacity: 0.18;
+    transform:
+      perspective(var(--project-perspective, 1400px))
+      translate3d(var(--project-exit-x, 3vw), calc(var(--project-exit-depth, 36svh) * -1), -260px)
+      rotateX(var(--project-exit-rotate-x, 34deg))
+      rotateY(var(--project-exit-rotate-y, 12deg))
+      rotateZ(2deg)
+      scale(0.78);
+  }
+}
+
+@keyframes project-grid-scroll {
+  from {
+    opacity: 0.45;
+    transform:
+      perspective(1200px)
+      translate3d(0, var(--project-grid-entry-depth, 12vh), -120px)
+      rotateX(var(--project-grid-entry-tilt, 13deg))
+      scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0) scale(1);
+  }
+  to {
+    opacity: 0.45;
+    transform:
+      perspective(1200px)
+      translate3d(0, calc(var(--project-grid-entry-depth, 12vh) * -1), -120px)
+      rotateX(calc(var(--project-grid-entry-tilt, 13deg) * -1))
+      scale(0.92);
+  }
+}
+
 @keyframes experience-prism-sheen {
   0% {
     opacity: 0;
@@ -970,6 +1024,46 @@ html[data-js] [data-reveal="right"][data-revealed] {
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    #projects .project-carousel-step {
+      view-timeline-name: --project-showcase;
+      view-timeline-axis: block;
+      display: grid;
+      min-height: clamp(32rem, 72svh, 45rem);
+      place-items: center;
+      padding-block: 2rem;
+      perspective: 1400px;
+    }
+
+    #projects [data-project-motion="showcase"] {
+      width: min(100%, 42rem);
+      min-height: 20rem;
+      transform-origin: center;
+      transform-style: preserve-3d;
+      animation: linear both project-card-carousel;
+      animation-timeline: --project-showcase;
+      animation-range: entry 0% exit 100%;
+    }
+
+    #projects .project-carousel-step:nth-child(odd) [data-project-motion="showcase"] {
+      --project-entry-x: -3vw;
+      --project-exit-x: 3vw;
+      --project-entry-rotate-y: -12deg;
+      --project-exit-rotate-y: 12deg;
+    }
+
+    #projects .project-carousel-step:nth-child(even) [data-project-motion="showcase"] {
+      --project-entry-x: 3vw;
+      --project-exit-x: -3vw;
+      --project-entry-rotate-y: 12deg;
+      --project-exit-rotate-y: -12deg;
+    }
+
+    #projects [data-project-motion="grid"] {
+      animation: linear both project-grid-scroll;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+
     #experience .experience-card-surface {
       animation: linear both experience-card-scroll-arc;
       animation-timeline: view();
@@ -1039,6 +1133,35 @@ html[data-js] [data-reveal="right"][data-revealed] {
         animation-range: var(--deck-from) var(--deck-to);
       }
     }
+  }
+}
+
+@media (max-width: 47.999rem) and (prefers-reduced-motion: no-preference) {
+  #projects [data-project-motion="showcase"] {
+    --project-perspective: 950px;
+    --project-entry-depth: 22svh;
+    --project-exit-depth: 22svh;
+    --project-entry-rotate-x: -24deg;
+    --project-exit-rotate-x: 24deg;
+    --project-entry-rotate-y: -5deg;
+    --project-exit-rotate-y: 5deg;
+  }
+
+  #projects [data-project-motion="grid"] {
+    --project-grid-entry-depth: 6vh;
+    --project-grid-entry-tilt: 7deg;
+  }
+
+  #projects .project-carousel-step:nth-child(odd) [data-project-motion="showcase"] {
+    --project-entry-rotate-y: -3deg;
+    --project-exit-rotate-y: 3deg;
+  }
+
+  #projects .project-carousel-step:nth-child(even) [data-project-motion="showcase"] {
+    --project-entry-rotate-y: 3deg;
+    --project-exit-rotate-y: -3deg;
+    --project-entry-rotate-x: 24deg;
+    --project-exit-rotate-x: -24deg;
   }
 }
 
