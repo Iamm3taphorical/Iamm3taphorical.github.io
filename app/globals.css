@@ -450,6 +450,11 @@ body {
 .experience-card-reveal {
   perspective: 1100px;
   transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.experience-card-reveal > .experience-card-surface {
+  pointer-events: auto;
 }
 
 .experience-card-reveal--right {

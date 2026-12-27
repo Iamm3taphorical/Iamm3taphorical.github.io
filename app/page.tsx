@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { IntroAnimation } from '@/components/ui/intro-animation'
 import { CursorCanvas } from '@/components/ui/cursor-canvas'
 import { GlassEffectsObserver } from '@/components/ui/glass-effects'
+import { PrismShatterEngine } from '@/components/ui/prism-shatter'
 import { NavBar } from '@/components/sections/NavBar'
 import { HeroGateway } from '@/components/sections/HeroGateway'
 import { AboutSection } from '@/components/sections/AboutSection'
@@ -23,6 +24,7 @@ export default function Home() {
         className="spectral-progress pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px]"
       />
       <GlassEffectsObserver />
+      <PrismShatterEngine />
       <CursorCanvas />
       <NavBar />
 

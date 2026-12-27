@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Unbounded } from "next/font/google";
 import "./globals.css";
+import "./prism-shatter.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SITE_IDENTITY } from "@/lib/portfolio-data";
 

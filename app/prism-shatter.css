@@ -1,0 +1,1097 @@
+/* ==========================================================================
+   Prism Diamond Glass Shatter & Self-Healing Spin
+   Zero idle cost: all visual layers mount lazily inside clicked boxes only
+   and unmount completely once self-healing finishes.
+   ========================================================================== */
+
+/* Active cracked / surging / spinning / healing box border radiance */
+[data-shatter-phase] {
+  --shatter-intensity: 0.32;
+}
+
+[data-shatter-phase="cracked"],
+[data-shatter-phase="surging"] {
+  box-shadow:
+    var(--shadow-card),
+    0 0 calc(26px * var(--shatter-intensity, 0.32)) rgba(56, 214, 255, calc(0.28 * var(--shatter-intensity, 0.32))),
+    0 0 calc(46px * var(--shatter-intensity, 0.32)) rgba(184, 107, 255, calc(0.22 * var(--shatter-intensity, 0.32)));
+}
+
+html:not(.dark) [data-shatter-phase="cracked"],
+html:not(.dark) [data-shatter-phase="surging"] {
+  box-shadow:
+    var(--shadow-card),
+    0 0 calc(22px * var(--shatter-intensity, 0.32)) rgba(99, 125, 255, calc(0.26 * var(--shatter-intensity, 0.32))),
+    0 0 calc(38px * var(--shatter-intensity, 0.32)) rgba(56, 214, 255, calc(0.20 * var(--shatter-intensity, 0.32)));
+}
+
+/* Base overlay mounted lazily inside an active box */
+.prism-shatter-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+  contain: layout style paint;
+  transform: translateZ(0);
+}
+
+/* --------------------------------------------------------------------------
+   1. Intensifying 7-Color Prismatic Rim & Internal Diamond Glow
+   -------------------------------------------------------------------------- */
+.prism-shatter-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: calc(var(--shatter-intensity, 0.32) * 0.92);
+  transition: opacity 280ms ease;
+}
+
+/* Luminous 7-color border mask */
+.prism-shatter-rim::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from 215deg at var(--shatter-x, 50%) var(--shatter-y, 50%),
+    #ff4d5a,
+    #ff9440,
+    #ffe047,
+    #38e29d,
+    #38d6ff,
+    #637dff,
+    #b86bff,
+    #ff4d5a
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* Soft internal spectral dispersion aura scaling with crack intensity */
+.prism-shatter-rim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      62% 58% at var(--shatter-x, 50%) var(--shatter-y, 50%),
+      rgba(255, 255, 255, 0.22),
+      rgba(56, 214, 255, 0.12) 34%,
+      rgba(184, 107, 255, 0.08) 62%,
+      transparent 82%
+    ),
+    linear-gradient(
+      128deg,
+      rgba(255, 77, 90, 0.12),
+      rgba(255, 148, 64, 0.08) 18%,
+      rgba(255, 224, 71, 0.08) 34%,
+      rgba(56, 226, 157, 0.10) 50%,
+      rgba(56, 214, 255, 0.12) 66%,
+      rgba(99, 125, 255, 0.11) 82%,
+      rgba(184, 107, 255, 0.13)
+    );
+  opacity: calc(var(--shatter-intensity, 0.32) * 0.85);
+  mix-blend-mode: screen;
+  transition: opacity 280ms ease;
+}
+
+html:not(.dark) .prism-shatter-rim::before {
+  padding: 2px;
+  filter: saturate(1.35) brightness(0.92);
+}
+
+html:not(.dark) .prism-shatter-rim::after {
+  mix-blend-mode: normal;
+  background:
+    radial-gradient(
+      64% 60% at var(--shatter-x, 50%) var(--shatter-y, 50%),
+      rgba(255, 255, 255, 0.56),
+      rgba(56, 214, 255, 0.14) 36%,
+      rgba(184, 107, 255, 0.12) 64%,
+      transparent 84%
+    ),
+    linear-gradient(
+      128deg,
+      rgba(255, 77, 90, 0.11),
+      rgba(255, 148, 64, 0.09) 18%,
+      rgba(255, 224, 71, 0.09) 34%,
+      rgba(56, 226, 157, 0.11) 50%,
+      rgba(56, 214, 255, 0.13) 66%,
+      rgba(99, 125, 255, 0.12) 82%,
+      rgba(184, 107, 255, 0.14)
+    );
+  opacity: calc(var(--shatter-intensity, 0.32) * 0.88);
+}
+
+/* --------------------------------------------------------------------------
+   2. Emerging Faceted Diamond Crystal Caustics (levels 1 -> 5)
+   -------------------------------------------------------------------------- */
+.prism-caustics-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: calc((var(--shatter-intensity, 0.28) - 0.16) * 0.96);
+  mix-blend-mode: screen;
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html:not(.dark) .prism-caustics-svg {
+  mix-blend-mode: multiply;
+  opacity: calc((var(--shatter-intensity, 0.28) - 0.12) * 0.62);
+  filter: saturate(1.45) contrast(1.12);
+}
+
+.prism-caustic-plane {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: prism-caustic-shimmer 2.4s ease-in-out infinite alternate;
+}
+
+.prism-caustic-plane:nth-child(2n) {
+  animation-delay: -0.75s;
+  animation-duration: 2.9s;
+}
+
+.prism-caustic-plane:nth-child(3n) {
+  animation-delay: -1.4s;
+  animation-duration: 2.1s;
+}
+
+/* --------------------------------------------------------------------------
+   3. Glass-Breaking Shockwave Ripple & Chromatic Echo Rings
+   -------------------------------------------------------------------------- */
+.prism-ripple-host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.prism-ripple-burst {
+  position: absolute;
+  left: var(--rx, 50%);
+  top: var(--ry, 50%);
+  width: var(--r-size, 220px);
+  height: var(--r-size, 220px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.prism-ripple-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  transform: scale(0.04);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.prism-ripple-ring--primary {
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 0 14px rgba(255, 255, 255, 0.72),
+    inset 0 0 10px rgba(56, 214, 255, 0.55);
+  animation: prism-shockwave 430ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.prism-ripple-ring--chroma-a {
+  padding: 2.5px;
+  background: conic-gradient(
+    from 0deg,
+    #ff4d5a,
+    #ff9440,
+    #ffe047,
+    #38e29d,
+    #38d6ff,
+    #637dff,
+    #b86bff,
+    #ff4d5a
+  );
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 3px),
+    #000 calc(100% - 2.5px)
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 3px),
+    #000 calc(100% - 2.5px)
+  );
+  animation: prism-shockwave-echo 500ms cubic-bezier(0.16, 1, 0.3, 1) 45ms forwards;
+}
+
+.prism-ripple-ring--chroma-b {
+  border: 1.5px solid #38d6ff;
+  box-shadow:
+    -2px 0 6px rgba(255, 77, 90, 0.65),
+    2px 0 6px rgba(184, 107, 255, 0.65);
+  animation: prism-shockwave-echo 560ms cubic-bezier(0.16, 1, 0.3, 1) 95ms forwards;
+}
+
+.prism-ripple-flash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 56px;
+  height: 56px;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%) scale(0.2);
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 224, 71, 0.65) 28%,
+    rgba(56, 214, 255, 0.45) 56%,
+    transparent 76%
+  );
+  animation: prism-impact-flash 240ms ease-out forwards;
+}
+
+html:not(.dark) .prism-ripple-ring--primary {
+  border-color: rgba(15, 23, 42, 0.42);
+  box-shadow:
+    0 0 12px rgba(255, 255, 255, 0.95),
+    0 0 18px rgba(99, 125, 255, 0.48),
+    inset 0 0 8px rgba(255, 255, 255, 0.85);
+}
+
+html:not(.dark) .prism-ripple-ring--chroma-a {
+  filter: saturate(1.4) brightness(0.88);
+}
+
+/* --------------------------------------------------------------------------
+   4. Procedural 7-Color Spiderweb Glass Fracture SVG
+   -------------------------------------------------------------------------- */
+.prism-cracks-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition: opacity 260ms ease;
+}
+
+.prism-crack-path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: prism-crack-draw var(--crack-dur, 220ms) cubic-bezier(0.14, 0.86, 0.28, 1)
+    var(--crack-delay, 0ms) forwards;
+}
+
+/* Dark Mode optical stroke stack */
+.prism-crack-bleed {
+  stroke-width: 6.5px;
+  opacity: calc(0.30 + var(--shatter-intensity, 0.32) * 0.28);
+  mix-blend-mode: screen;
+}
+
+.prism-crack-depth {
+  stroke: rgba(255, 77, 90, 0.62);
+  stroke-width: 1.5px;
+  transform: translate(-0.9px, 0.6px);
+  opacity: 0.72;
+}
+
+.prism-crack-chroma {
+  stroke-width: 1.9px;
+  opacity: 0.95;
+}
+
+.prism-crack-chroma-shift {
+  stroke: rgba(56, 214, 255, 0.68);
+  stroke-width: 1.25px;
+  transform: translate(0.95px, -0.55px);
+  opacity: 0.74;
+}
+
+.prism-crack-core {
+  stroke: #ffffff;
+  stroke-width: 0.85px;
+  opacity: 0.92;
+}
+
+/* Light Mode jewel-refracted crystal optical stroke stack */
+html:not(.dark) .prism-crack-bleed {
+  stroke-width: 6px;
+  opacity: calc(0.24 + var(--shatter-intensity, 0.32) * 0.24);
+  mix-blend-mode: multiply;
+  filter: saturate(1.5) brightness(0.86);
+}
+
+html:not(.dark) .prism-crack-depth {
+  stroke: rgba(15, 23, 42, 0.34);
+  stroke-width: 2.15px;
+  transform: translate(0.65px, 0.85px);
+  opacity: 0.88;
+}
+
+html:not(.dark) .prism-crack-chroma {
+  stroke-width: 1.95px;
+  opacity: 0.96;
+  filter: saturate(1.42) brightness(0.80);
+}
+
+html:not(.dark) .prism-crack-chroma-shift {
+  stroke: rgba(99, 125, 255, 0.56);
+  stroke-width: 1.2px;
+  transform: translate(-0.75px, -0.55px);
+  opacity: 0.72;
+}
+
+html:not(.dark) .prism-crack-core {
+  stroke: rgba(255, 255, 255, 0.96);
+  stroke-width: 0.9px;
+  transform: translate(-0.45px, -0.45px);
+  opacity: 0.96;
+}
+
+/* Secondary & spiderweb cross-bridge refinements */
+.prism-crack-sub .prism-crack-bleed {
+  stroke-width: 4px;
+  opacity: calc(0.22 + var(--shatter-intensity, 0.32) * 0.22);
+}
+
+.prism-crack-sub .prism-crack-chroma {
+  stroke-width: 1.25px;
+}
+
+.prism-crack-sub .prism-crack-core {
+  stroke-width: 0.6px;
+  opacity: 0.82;
+}
+
+/* Impact micro-shard polygons */
+.prism-shard-poly {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: prism-shard-pop 280ms cubic-bezier(0.22, 1, 0.36, 1) var(--shard-delay, 25ms) forwards;
+}
+
+html:not(.dark) .prism-shard-poly {
+  filter: saturate(1.35) brightness(0.88);
+}
+
+/* 4-point diamond star glints at fracture intersections */
+.prism-star-glint {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation:
+    prism-star-pop 320ms cubic-bezier(0.22, 1, 0.36, 1) var(--star-delay, 80ms) forwards,
+    prism-star-twinkle 1.6s ease-in-out calc(var(--star-delay, 80ms) + 320ms) infinite alternate;
+}
+
+/* --------------------------------------------------------------------------
+   5. Stage 1: Diamond Radiance Surge (~300ms before spin)
+   -------------------------------------------------------------------------- */
+[data-shatter-phase="surging"] .prism-shatter-rim {
+  opacity: 1;
+}
+
+[data-shatter-phase="surging"] .prism-shatter-rim::after {
+  opacity: 1;
+}
+
+[data-shatter-phase="surging"] .prism-caustics-svg {
+  opacity: 0.92;
+}
+
+html:not(.dark) [data-shatter-phase="surging"] .prism-caustics-svg {
+  opacity: 0.72;
+}
+
+.prism-surge-flare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(56, 214, 255, 0.42) 32%,
+      rgba(184, 107, 255, 0.30) 58%,
+      transparent 82%
+    );
+  mix-blend-mode: screen;
+}
+
+html:not(.dark) .prism-surge-flare {
+  mix-blend-mode: normal;
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 255, 255, 0.92) 0%,
+      rgba(99, 125, 255, 0.32) 36%,
+      rgba(255, 77, 90, 0.18) 64%,
+      transparent 86%
+    );
+}
+
+[data-shatter-phase="surging"] .prism-surge-flare {
+  animation: prism-radiance-surge 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* --------------------------------------------------------------------------
+   6. Stage 2: Left-to-Right 3D Diamond Spin (rotateY 0deg -> 720deg)
+      Cleanly overrides scroll-driven animation-timeline ONLY while spinning!
+   -------------------------------------------------------------------------- */
+html body [data-shatter-phase="spinning"],
+html body #projects [data-project-motion][data-shatter-phase="spinning"],
+html body #experience .experience-card-surface[data-shatter-phase="spinning"] {
+  animation: prism-diamond-spin 1.38s cubic-bezier(0.36, 0.04, 0.22, 1) forwards !important;
+  animation-timeline: auto !important;
+  animation-range: normal !important;
+  translate: none !important;
+  rotate: none !important;
+  scale: none !important;
+  transform-style: preserve-3d;
+  backface-visibility: visible;
+  will-change: transform, clip-path, filter;
+  z-index: 30;
+}
+
+html:not(.dark) body [data-shatter-phase="spinning"],
+html:not(.dark) body #projects [data-project-motion][data-shatter-phase="spinning"],
+html:not(.dark) body #experience .experience-card-surface[data-shatter-phase="spinning"] {
+  animation: prism-diamond-spin-light 1.38s cubic-bezier(0.36, 0.04, 0.22, 1) forwards !important;
+  animation-timeline: auto !important;
+  animation-range: normal !important;
+}
+
+/* Flatten inner 3D child offsets during spin to avoid z-fighting */
+[data-shatter-phase="spinning"] .experience-card-content,
+[data-shatter-phase="spinning"] .experience-card-lens,
+[data-shatter-phase="spinning"] .project-prism-layer {
+  transform: translate3d(0, 0, 0) !important;
+}
+
+/* Softly veil card content in crystalline shimmer during peak spin,
+   returning to 100% crisp clarity as the diamond unfolds */
+[data-shatter-phase="spinning"] > :not(.prism-shatter-overlay) {
+  animation: prism-content-veil 1.38s ease-in-out forwards;
+}
+
+/* Cracks dissolve into luminous diamond fire mid-spin */
+[data-shatter-phase="spinning"] .prism-cracks-svg {
+  animation: prism-cracks-seal 1.38s ease-in-out forwards;
+}
+
+/* Faceted Cut-Diamond Crystal Shell SVG */
+.prism-diamond-shell {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-shatter-phase="spinning"] .prism-diamond-shell {
+  animation: prism-diamond-shell-reveal 1.38s ease-in-out forwards;
+}
+
+.prism-diamond-dispersion {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+[data-shatter-phase="spinning"] .prism-diamond-dispersion {
+  animation: prism-dispersion-shift 1.38s linear forwards;
+}
+
+[data-shatter-phase="spinning"] .prism-diamond-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: prism-diamond-glint 460ms ease-in-out infinite alternate;
+}
+
+/* --------------------------------------------------------------------------
+   7. Stage 3: Prismatic Healing Wave & Final Seal
+   -------------------------------------------------------------------------- */
+.prism-heal-wave {
+  position: absolute;
+  inset: -20% 0;
+  width: 58%;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-160%) skewX(-18deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 77, 90, 0.34) 16%,
+    rgba(255, 148, 64, 0.36) 28%,
+    rgba(255, 224, 71, 0.42) 40%,
+    rgba(255, 255, 255, 0.85) 50%,
+    rgba(56, 226, 157, 0.42) 60%,
+    rgba(56, 214, 255, 0.42) 72%,
+    rgba(99, 125, 255, 0.38) 84%,
+    rgba(184, 107, 255, 0.34) 92%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+}
+
+html:not(.dark) .prism-heal-wave {
+  mix-blend-mode: normal;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 77, 90, 0.24) 16%,
+    rgba(255, 148, 64, 0.26) 28%,
+    rgba(255, 224, 71, 0.28) 40%,
+    rgba(255, 255, 255, 0.92) 50%,
+    rgba(56, 226, 157, 0.28) 60%,
+    rgba(56, 214, 255, 0.30) 72%,
+    rgba(99, 125, 255, 0.28) 84%,
+    rgba(184, 107, 255, 0.26) 92%,
+    transparent 100%
+  );
+}
+
+[data-shatter-phase="healing"] .prism-cracks-svg {
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+
+[data-shatter-phase="healing"] .prism-caustics-svg {
+  opacity: 0;
+  transition: opacity 320ms ease-out;
+}
+
+[data-shatter-phase="healing"] .prism-shatter-rim {
+  opacity: 0;
+  transition: opacity 420ms ease-out;
+}
+
+[data-shatter-phase="healing"] .prism-heal-wave {
+  animation: prism-heal-sweep 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* --------------------------------------------------------------------------
+   8. Keyframes
+   -------------------------------------------------------------------------- */
+@keyframes prism-shockwave {
+  0% {
+    transform: scale(0.05);
+    opacity: 0.95;
+  }
+  55% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+}
+
+@keyframes prism-shockwave-echo {
+  0% {
+    transform: scale(0.06);
+    opacity: 0.88;
+  }
+  65% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+}
+
+@keyframes prism-impact-flash {
+  0% {
+    transform: translate(-50%, -50%) scale(0.25);
+    opacity: 0.95;
+  }
+  40% {
+    transform: translate(-50%, -50%) scale(1.1);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes prism-crack-draw {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes prism-shard-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 0.92;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 0.82;
+    transform: scale(1);
+  }
+}
+
+@keyframes prism-star-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.15) rotate(-25deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.18) rotate(4deg);
+  }
+  100% {
+    opacity: 0.92;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes prism-star-twinkle {
+  0% {
+    opacity: 0.62;
+    transform: scale(0.86) rotate(-6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.14) rotate(8deg);
+  }
+}
+
+@keyframes prism-caustic-shimmer {
+  0% {
+    opacity: 0.52;
+    transform: scale(0.985);
+  }
+  100% {
+    opacity: 0.96;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes prism-radiance-surge {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  58% {
+    opacity: 0.86;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 0.35;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes prism-diamond-spin {
+  0% {
+    transform: perspective(1100px) rotateY(0deg) scale(1);
+    clip-path: polygon(
+      0% 0%,
+      50% 0%,
+      100% 0%,
+      100% 36%,
+      100% 100%,
+      50% 100%,
+      0% 100%,
+      0% 36%
+    );
+    filter: brightness(1.06) saturate(1.1) drop-shadow(0 0 0px rgba(56, 214, 255, 0));
+  }
+  14% {
+    transform: perspective(1100px) rotateY(42deg) scale(0.95);
+    clip-path: polygon(
+      var(--d-cl, 24%) 5%,
+      50% 2%,
+      var(--d-cr, 76%) 5%,
+      var(--d-gr, 94%) 36%,
+      var(--d-pr, 72%) 72%,
+      50% 97%,
+      var(--d-pl, 28%) 72%,
+      var(--d-gl, 6%) 36%
+    );
+    filter: brightness(1.24) saturate(1.28) drop-shadow(0 0 14px rgba(56, 214, 255, 0.42));
+  }
+  34% {
+    transform: perspective(1100px) rotateY(220deg) scale(0.92);
+    clip-path: polygon(
+      var(--d-cl, 24%) 5%,
+      50% 2%,
+      var(--d-cr, 76%) 5%,
+      var(--d-gr, 94%) 36%,
+      var(--d-pr, 72%) 72%,
+      50% 97%,
+      var(--d-pl, 28%) 72%,
+      var(--d-gl, 6%) 36%
+    );
+    filter: brightness(1.36) saturate(1.34) drop-shadow(0 0 18px rgba(56, 214, 255, 0.52));
+  }
+  54% {
+    transform: perspective(1100px) rotateY(405deg) scale(0.94);
+    clip-path: polygon(
+      var(--d-cl, 24%) 5%,
+      50% 2%,
+      var(--d-cr, 76%) 5%,
+      var(--d-gr, 94%) 36%,
+      var(--d-pr, 72%) 72%,
+      50% 97%,
+      var(--d-pl, 28%) 72%,
+      var(--d-gl, 6%) 36%
+    );
+    filter: brightness(1.42) saturate(1.38) drop-shadow(0 0 22px rgba(184, 107, 255, 0.58));
+  }
+  75% {
+    transform: perspective(1100px) rotateY(605deg) scale(0.95);
+    clip-path: polygon(
+      var(--d-cl, 24%) 5%,
+      50% 2%,
+      var(--d-cr, 76%) 5%,
+      var(--d-gr, 94%) 36%,
+      var(--d-pr, 72%) 72%,
+      50% 97%,
+      var(--d-pl, 28%) 72%,
+      var(--d-gl, 6%) 36%
+    );
+    filter: brightness(1.22) saturate(1.24) drop-shadow(0 0 12px rgba(56, 214, 255, 0.34));
+  }
+  91% {
+    transform: perspective(1100px) rotateY(708deg) scale(1.01);
+    clip-path: polygon(
+      0% 0%,
+      50% 0%,
+      100% 0%,
+      100% 36%,
+      100% 100%,
+      50% 100%,
+      0% 100%,
+      0% 36%
+    );
+    filter: brightness(1.08) saturate(1.1) drop-shadow(0 0 4px rgba(56, 214, 255, 0.12));
+  }
+  100% {
+    transform: perspective(1100px) rotateY(720deg) scale(1);
+    clip-path: polygon(
+      0% 0%,
+      50% 0%,
+      100% 0%,
+      100% 36%,
+      100% 100%,
+      50% 100%,
+      0% 100%,
+      0% 36%
+    );
+    filter: brightness(1) saturate(1) drop-shadow(0 0 0px rgba(56, 214, 255, 0));
+  }
+}
+
+@keyframes prism-diamond-spin-light {
+  0% {
+    transform: perspective(1100px) rotateY(0deg) scale(1);
+    clip-path: polygon(
+      0% 0%,
+      50% 0%,
+      100% 0%,
+      100% 36%,
+      100% 100%,
+      50% 100%,
+      0% 100%,
+      0% 36%
+    );
+    filter: brightness(1.02) contrast(1) saturate(1.15) drop-shadow(0 0 0px rgba(99, 125, 255, 0));
+  }
+  14% {
+    transform: perspective(1100px) rotateY(42deg) scale(0.95);
+    clip-path: polygon(
+      var(--d-cl, 24%) 5%,
+      50% 2%,
+      var(--d-cr, 76%) 5%,
+      var(--d-gr, 94%) 36%,
+      var(--d-pr, 72%) 72%,
+      50% 97%,
+      var(--d-pl, 28%) 72%,
+      var(--d-gl, 6%) 36%
+    );
+    filter: brightness(1.06) contrast(1.06) saturate(1.36) drop-shadow(0 0 10px rgba(99, 125, 255, 0.28));
+  }
+  34% {
+    transform: perspective(1100px) rotateY(220deg) scale(0.92);
+    clip-path: polygon(
+      var(--d-cl, 24%) 5%,
+      50% 2%,
+      var(--d-cr, 76%) 5%,
+      var(--d-gr, 94%) 36%,
+      var(--d-pr, 72%) 72%,
+      50% 97%,
+      var(--d-pl, 28%) 72%,
+      var(--d-gl, 6%) 36%
+    );
+    filter: brightness(1.08) contrast(1.08) saturate(1.42) drop-shadow(0 0 14px rgba(99, 125, 255, 0.36));
+  }
+  54% {
+    transform: perspective(1100px) rotateY(405deg) scale(0.94);
+    clip-path: polygon(
+      var(--d-cl, 24%) 5%,
+      50% 2%,
+      var(--d-cr, 76%) 5%,
+      var(--d-gr, 94%) 36%,
+      var(--d-pr, 72%) 72%,
+      50% 97%,
+      var(--d-pl, 28%) 72%,
+      var(--d-gl, 6%) 36%
+    );
+    filter: brightness(1.1) contrast(1.08) saturate(1.45) drop-shadow(0 0 18px rgba(56, 214, 255, 0.40));
+  }
+  75% {
+    transform: perspective(1100px) rotateY(605deg) scale(0.95);
+    clip-path: polygon(
+      var(--d-cl, 24%) 5%,
+      50% 2%,
+      var(--d-cr, 76%) 5%,
+      var(--d-gr, 94%) 36%,
+      var(--d-pr, 72%) 72%,
+      50% 97%,
+      var(--d-pl, 28%) 72%,
+      var(--d-gl, 6%) 36%
+    );
+    filter: brightness(1.06) contrast(1.05) saturate(1.32) drop-shadow(0 0 10px rgba(99, 125, 255, 0.24));
+  }
+  91% {
+    transform: perspective(1100px) rotateY(708deg) scale(1.01);
+    clip-path: polygon(
+      0% 0%,
+      50% 0%,
+      100% 0%,
+      100% 36%,
+      100% 100%,
+      50% 100%,
+      0% 100%,
+      0% 36%
+    );
+    filter: brightness(1.02) contrast(1) saturate(1.08) drop-shadow(0 0 3px rgba(99, 125, 255, 0.08));
+  }
+  100% {
+    transform: perspective(1100px) rotateY(720deg) scale(1);
+    clip-path: polygon(
+      0% 0%,
+      50% 0%,
+      100% 0%,
+      100% 36%,
+      100% 100%,
+      50% 100%,
+      0% 100%,
+      0% 36%
+    );
+    filter: brightness(1) contrast(1) saturate(1) drop-shadow(0 0 0px rgba(99, 125, 255, 0));
+  }
+}
+
+@keyframes prism-content-veil {
+  0% {
+    opacity: 1;
+  }
+  15% {
+    opacity: 0.2;
+  }
+  74% {
+    opacity: 0.16;
+  }
+  92%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes prism-cracks-seal {
+  0% {
+    opacity: 1;
+  }
+  32% {
+    opacity: 0.85;
+  }
+  62%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes prism-diamond-shell-reveal {
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.94;
+  }
+  75% {
+    opacity: 0.94;
+  }
+  92%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes prism-dispersion-shift {
+  0% {
+    opacity: 0.55;
+    transform: translateX(-12%);
+  }
+  50% {
+    opacity: 0.92;
+    transform: translateX(8%);
+  }
+  100% {
+    opacity: 0.45;
+    transform: translateX(-6%);
+  }
+}
+
+@keyframes prism-diamond-glint {
+  0% {
+    opacity: 0.45;
+    transform: scale(0.72) rotate(0deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.24) rotate(22deg);
+  }
+}
+
+@keyframes prism-heal-sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-160%) skewX(-18deg);
+  }
+  18% {
+    opacity: 0.95;
+  }
+  78% {
+    opacity: 0.82;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   9. Reduced-Motion Accessibility Support
+      Keeps 7-color cracks + diamond light flare + smooth prismatic heal
+      without rapid 3D spin or shockwave motion.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .prism-crack-path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .prism-shard-poly,
+  .prism-star-glint {
+    animation: none;
+    opacity: 0.88;
+  }
+
+  .prism-caustic-plane {
+    animation: none;
+  }
+
+  .prism-ripple-ring--primary,
+  .prism-ripple-ring--chroma-a,
+  .prism-ripple-ring--chroma-b {
+    animation: prism-reduced-ripple 420ms ease-out forwards;
+  }
+
+  html body [data-shatter-phase="spinning"],
+  html body #projects [data-project-motion][data-shatter-phase="spinning"],
+  html body #experience .experience-card-surface[data-shatter-phase="spinning"],
+  html:not(.dark) body [data-shatter-phase="spinning"],
+  html:not(.dark) body #projects [data-project-motion][data-shatter-phase="spinning"],
+  html:not(.dark) body #experience .experience-card-surface[data-shatter-phase="spinning"] {
+    animation: prism-reduced-flare 760ms ease-in-out forwards !important;
+    clip-path: none !important;
+  }
+
+  [data-shatter-phase="spinning"] > :not(.prism-shatter-overlay) {
+    animation: none;
+    opacity: 1;
+  }
+
+  [data-shatter-phase="spinning"] .prism-diamond-shell {
+    animation: prism-reduced-shell 760ms ease-in-out forwards;
+  }
+
+  [data-shatter-phase="spinning"] .prism-cracks-svg {
+    animation: prism-cracks-seal 760ms ease-out forwards;
+  }
+
+  [data-shatter-phase="healing"] .prism-heal-wave {
+    animation: prism-reduced-heal 460ms ease-out forwards;
+  }
+}
+
+@keyframes prism-reduced-ripple {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}
+
+@keyframes prism-reduced-flare {
+  0% {
+    filter: brightness(1);
+  }
+  45% {
+    filter: brightness(1.16) saturate(1.24);
+  }
+  100% {
+    filter: brightness(1);
+  }
+}
+
+@keyframes prism-reduced-shell {
+  0% {
+    opacity: 0;
+  }
+  42% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes prism-reduced-heal {
+  0% {
+    opacity: 0;
+    transform: translateX(35%) skewX(0deg);
+  }
+  40% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(35%) skewX(0deg);
+  }
+}
