@@ -885,55 +885,53 @@ html[data-js] [data-reveal="right"][data-revealed] {
 
 @keyframes project-card-carousel {
   0% {
-    opacity: 0.18;
+    opacity: 0.96;
     transform:
       perspective(var(--project-perspective, 1400px))
-      translate3d(var(--project-entry-x, -3vw), var(--project-entry-depth, 36svh), -260px)
-      rotateX(var(--project-entry-rotate-x, -34deg))
-      rotateY(var(--project-entry-rotate-y, -12deg))
-      rotateZ(-2deg)
-      scale(0.78);
+      translate3d(var(--project-entry-x, -12px), 16px, -18px)
+      rotateX(var(--project-entry-rotate-x, -5deg))
+      rotateY(var(--project-entry-rotate-y, -5deg))
+      rotateZ(-0.4deg)
+      scale(0.985);
   }
-  42% {
+  22%,
+  78% {
     opacity: 1;
-    transform: perspective(1400px) translate3d(0, 0, 45px) rotateX(0) rotateY(0) rotateZ(0) scale(1);
-  }
-  58% {
-    opacity: 1;
-    transform: perspective(1400px) translate3d(0, 0, 45px) rotateX(0) rotateY(0) rotateZ(0) scale(1);
+    transform: perspective(1400px) translate3d(0, 0, 0) rotateX(0) rotateY(0) rotateZ(0) scale(1);
   }
   100% {
-    opacity: 0.18;
+    opacity: 0.96;
     transform:
       perspective(var(--project-perspective, 1400px))
-      translate3d(var(--project-exit-x, 3vw), calc(var(--project-exit-depth, 36svh) * -1), -260px)
-      rotateX(var(--project-exit-rotate-x, 34deg))
-      rotateY(var(--project-exit-rotate-y, 12deg))
-      rotateZ(2deg)
-      scale(0.78);
+      translate3d(var(--project-exit-x, 12px), -16px, -18px)
+      rotateX(var(--project-exit-rotate-x, 5deg))
+      rotateY(var(--project-exit-rotate-y, 5deg))
+      rotateZ(0.4deg)
+      scale(0.985);
   }
 }
 
 @keyframes project-grid-scroll {
   from {
-    opacity: 0.45;
+    opacity: 1;
     transform:
       perspective(1200px)
-      translate3d(0, var(--project-grid-entry-depth, 12vh), -120px)
-      rotateX(var(--project-grid-entry-tilt, 13deg))
-      scale(0.92);
+      translate3d(0, 12px, -16px)
+      rotateX(-3deg)
+      scale(0.99);
   }
-  50% {
+  22%,
+  78% {
     opacity: 1;
     transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0) scale(1);
   }
   to {
-    opacity: 0.45;
+    opacity: 1;
     transform:
       perspective(1200px)
-      translate3d(0, calc(var(--project-grid-entry-depth, 12vh) * -1), -120px)
-      rotateX(calc(var(--project-grid-entry-tilt, 13deg) * -1))
-      scale(0.92);
+      translate3d(0, -12px, -16px)
+      rotateX(3deg)
+      scale(0.99);
   }
 }
 
@@ -1022,21 +1020,101 @@ html[data-js] [data-reveal="right"][data-revealed] {
   }
 }
 
+#projects .project-prism-card {
+  border-color: color-mix(in srgb, var(--project-accent) 28%, var(--border-glass));
+  background-image:
+    radial-gradient(
+      120% 100% at 0% 0%,
+      color-mix(in srgb, var(--project-accent) 20%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(
+      135deg,
+      rgba(228, 247, 255, 0.1),
+      transparent 32%,
+      rgba(134, 194, 255, 0.035) 68%,
+      rgba(188, 171, 255, 0.075)
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(244, 251, 255, 0.24),
+    inset 0 -1px 0 color-mix(in srgb, var(--project-accent) 24%, transparent),
+    0 24px 60px rgba(0, 0, 0, 0.24),
+    0 0 28px color-mix(in srgb, var(--project-accent) 10%, transparent);
+  isolation: isolate;
+  transform-style: preserve-3d;
+}
+
+#projects .project-prism-card::before,
+#projects .project-prism-card::after {
+  position: absolute;
+  border-radius: inherit;
+  pointer-events: none;
+  content: "";
+}
+
+#projects .project-prism-card::before {
+  z-index: 0;
+  inset: 0;
+  background:
+    linear-gradient(142deg, rgba(238, 250, 255, 0.12), transparent 26%),
+    radial-gradient(
+      90% 100% at 100% 100%,
+      color-mix(in srgb, var(--project-accent) 15%, transparent),
+      transparent 66%
+    );
+}
+
+#projects .project-prism-card::after {
+  z-index: 1;
+  inset: 1px;
+  border: 1px solid rgba(220, 243, 255, 0.13);
+  background:
+    linear-gradient(
+      128deg,
+      transparent 0 41%,
+      rgba(187, 229, 255, 0.12) 41.15% 41.35%,
+      transparent 41.5%
+    ),
+    linear-gradient(
+      30deg,
+      transparent 0 76%,
+      rgba(212, 197, 255, 0.08) 76.15% 76.35%,
+      transparent 76.5%
+    );
+}
+
+#projects .project-prism-layer {
+  transform: translateZ(12px);
+  transform-style: preserve-3d;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #projects .project-prism-card:hover .project-prism-layer,
+  #projects .project-prism-card:focus-within .project-prism-layer {
+    transform: translateZ(22px);
+  }
+
+  #projects .project-prism-card:hover {
+    border-color: color-mix(in srgb, var(--project-accent) 48%, var(--border-glass));
+  }
+}
+
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     #projects .project-carousel-step {
       view-timeline-name: --project-showcase;
       view-timeline-axis: block;
       display: grid;
-      min-height: clamp(32rem, 72svh, 45rem);
+      min-height: clamp(28rem, 58svh, 40rem);
       place-items: center;
-      padding-block: 2rem;
-      perspective: 1400px;
+      padding-block: 1.5rem;
+      perspective: 1200px;
     }
 
     #projects [data-project-motion="showcase"] {
-      width: min(100%, 42rem);
-      min-height: 20rem;
+      width: min(100%, 46rem);
+      min-height: 22rem;
       transform-origin: center;
       transform-style: preserve-3d;
       animation: linear both project-card-carousel;
@@ -1138,18 +1216,11 @@ html[data-js] [data-reveal="right"][data-revealed] {
 
 @media (max-width: 47.999rem) and (prefers-reduced-motion: no-preference) {
   #projects [data-project-motion="showcase"] {
-    --project-perspective: 950px;
-    --project-entry-depth: 22svh;
-    --project-exit-depth: 22svh;
-    --project-entry-rotate-x: -24deg;
-    --project-exit-rotate-x: 24deg;
-    --project-entry-rotate-y: -5deg;
-    --project-exit-rotate-y: 5deg;
-  }
-
-  #projects [data-project-motion="grid"] {
-    --project-grid-entry-depth: 6vh;
-    --project-grid-entry-tilt: 7deg;
+    --project-perspective: 1000px;
+    --project-entry-rotate-x: -3deg;
+    --project-exit-rotate-x: 3deg;
+    --project-entry-rotate-y: -3deg;
+    --project-exit-rotate-y: 3deg;
   }
 
   #projects .project-carousel-step:nth-child(odd) [data-project-motion="showcase"] {
@@ -1160,8 +1231,8 @@ html[data-js] [data-reveal="right"][data-revealed] {
   #projects .project-carousel-step:nth-child(even) [data-project-motion="showcase"] {
     --project-entry-rotate-y: 3deg;
     --project-exit-rotate-y: -3deg;
-    --project-entry-rotate-x: 24deg;
-    --project-exit-rotate-x: -24deg;
+    --project-entry-rotate-x: 3deg;
+    --project-exit-rotate-x: -3deg;
   }
 }
 

@@ -87,28 +87,27 @@ function ProjectCard({
     <article
       data-glass="true"
       data-project-motion={scrollMotion}
-      {...(animateReveal
-        ? {
-            'data-reveal': '',
-            style: {
-              '--reveal-delay': `${Math.min(revealIndex * 0.05, 0.35)}s`,
-            } as CSSProperties,
-          }
-        : {})}
-      className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-(--border-glass) bg-(--surface-glass) backdrop-blur-xl shadow-(--shadow-card) transition-[transform,border-color,background-color,color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-(--border-glass-hover) hover:bg-(--surface-glass-hover) motion-reduce:hover:translate-y-0 ${
+      data-reveal={animateReveal ? '' : undefined}
+      style={{
+        '--project-accent': meta.accent,
+        ...(animateReveal
+          ? { '--reveal-delay': `${Math.min(revealIndex * 0.05, 0.35)}s` }
+          : {}),
+      } as CSSProperties}
+      className={`project-prism-card group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-(--border-glass) bg-(--surface-glass) backdrop-blur-xl shadow-(--shadow-card) transition-[transform,border-color,background-color,color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-(--border-glass-hover) hover:bg-(--surface-glass-hover) motion-reduce:hover:translate-y-0 ${
         featured ? 'p-6 sm:p-7' : 'p-5 sm:p-6'
       } ${className}`}
     >
       {/* Colored top accent hairline */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-85"
+        className="pointer-events-none absolute inset-x-0 top-0 z-[3] h-px opacity-85"
         style={{
           background: `linear-gradient(90deg, transparent 5%, ${meta.accent} 50%, transparent 95%)`,
         }}
       />
 
-      <div className="relative z-[2] flex flex-col">
+      <div className="project-prism-layer relative z-[2] flex flex-col">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-(--ink-muted)">
             <span
@@ -157,7 +156,7 @@ function ProjectCard({
         </p>
       </div>
 
-      <div className="relative z-[2] mt-6 flex flex-col gap-4">
+      <div className="project-prism-layer relative z-[2] mt-6 flex flex-col gap-4">
         <ul className="flex flex-wrap gap-1.5" aria-label="Technologies and domains">
           {project.tags.map((tag) => (
             <li
