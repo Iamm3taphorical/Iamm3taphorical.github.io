@@ -57,11 +57,11 @@ function getTrailConfig(width: number): TrailConfig {
 
   return {
     friction: 0.5,
-    trails: isMobile ? 24 : 44,
-    size: isMobile ? 22 : 36,
+    trails: isMobile ? 18 : 36,
+    size: isMobile ? 20 : 28,
     dampening: 0.025,
     tension: 0.99,
-    targetFPS: isMobile ? 24 : 60,
+    targetFPS: isMobile ? 24 : 30,
     lineWidth: isMobile ? 3 : 3.5,
     darkOpacity: isMobile ? 0.016 : 0.014,
     lightOpacity: isMobile ? 0.026 : 0.022,

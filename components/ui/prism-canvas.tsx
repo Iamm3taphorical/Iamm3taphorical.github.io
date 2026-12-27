@@ -1068,7 +1068,7 @@ export function PrismCanvas() {
     const host = hostRef.current;
     if (!host) return;
     const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
-    const maxDpr = isCoarsePointer ? 1.25 : 2;
+    const maxDpr = isCoarsePointer ? 1.25 : 1.5;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -1427,7 +1427,7 @@ export function PrismCanvas() {
     let photonClockSec = 0;
     let lastTickMs = performance.now();
     let lastRenderedMs = 0;
-    const frameIntervalMs = 1000 / (isCoarsePointer ? 30 : 60);
+    const frameIntervalMs = 1000 / (isCoarsePointer ? 30 : 45);
     let hasRevealed = false;
     let entryIntensitySmooth = 0;
     let scrollSmooth = 0;

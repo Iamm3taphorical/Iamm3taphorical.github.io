@@ -883,6 +883,21 @@ html[data-js] [data-reveal="right"][data-revealed] {
   }
 }
 
+@keyframes experience-card-scroll-arc-lite {
+  from {
+    translate: var(--arc-from, 16px) 1rem;
+    scale: 0.97;
+  }
+  45% {
+    translate: 0;
+    scale: 1;
+  }
+  to {
+    translate: var(--arc-to, -12px) -0.5rem;
+    scale: 0.99;
+  }
+}
+
 @keyframes project-card-carousel {
   0% {
     opacity: 0.96;
@@ -1328,18 +1343,47 @@ body [data-glass]:not(.experience-card-surface) > .project-prism-layer {
     animation: none;
   }
 
+  [data-glass],
+  .backdrop-blur-xl {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  [data-glass],
+  [data-prism-motion] {
+    --prism-entry-x: -5px;
+    --prism-entry-y: 12px;
+    --prism-entry-z: 0px;
+    --prism-entry-rotate-x: -1deg;
+    --prism-entry-rotate-y: -2deg;
+    --prism-exit-x: 5px;
+    --prism-exit-y: -10px;
+    --prism-exit-z: 0px;
+    --prism-exit-rotate-x: 1deg;
+    --prism-exit-rotate-y: 2deg;
+  }
+
+  #experience .experience-card-surface {
+    animation-name: experience-card-scroll-arc-lite;
+  }
+
+  #projects [data-project-motion="showcase"] {
+    --project-entry-x: -5px;
+    --project-exit-x: 5px;
+    --project-entry-rotate-x: 0deg;
+    --project-entry-rotate-y: 0deg;
+    --project-exit-rotate-x: 0deg;
+    --project-exit-rotate-y: 0deg;
+  }
+
   .experience-card-reveal--right {
-    --arc-from: 16px;
-    --arc-to: -12px;
-    --arc-from-rotate: -7deg;
-    --arc-to-rotate: 6deg;
+    --arc-from: 12px;
+    --arc-to: -8px;
   }
 
   .experience-card-reveal--left {
-    --arc-from: -16px;
-    --arc-to: 12px;
-    --arc-from-rotate: 7deg;
-    --arc-to-rotate: -6deg;
+    --arc-from: -12px;
+    --arc-to: 8px;
   }
 }
 

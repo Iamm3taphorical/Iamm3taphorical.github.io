@@ -7,12 +7,17 @@ import {
   type CSSProperties,
   type MouseEvent,
 } from 'react';
+import dynamic from 'next/dynamic';
 import {
   HERO_GATEWAYS,
   MARQUEE_ROLES,
   SITE_IDENTITY,
 } from '@/lib/portfolio-data';
-import { PrismCanvas } from '@/components/ui/prism-canvas';
+
+const PrismCanvas = dynamic(
+  () => import('@/components/ui/prism-canvas').then((module) => module.PrismCanvas),
+  { ssr: false }
+);
 
 const MARQUEE_DOT_COLORS = [
   '#d6b981',
@@ -29,6 +34,23 @@ const MARQUEE_DOT_COLORS = [
 
 export function HeroGateway() {
   const [entranceCycle, setEntranceCycle] = useState(0);
+  const [prismReady, setPrismReady] = useState(false);
+
+  useEffect(() => {
+    const setTimer = window.setTimeout.bind(window);
+    const clearTimer = window.clearTimeout.bind(window);
+
+    if ('requestIdleCallback' in window) {
+      const idleId = window.requestIdleCallback(
+        () => setPrismReady(true),
+        { timeout: 1200 }
+      );
+      return () => window.cancelIdleCallback(idleId);
+    }
+
+    const timerId = setTimer(() => setPrismReady(true), 200);
+    return () => clearTimer(timerId);
+  }, []);
 
   useEffect(() => {
     let triggered = false;
@@ -94,7 +116,7 @@ export function HeroGateway() {
       </div>
 
       {/* Interactive 3D optical prism & spectral rays */}
-      <PrismCanvas />
+      {prismReady ? <PrismCanvas /> : null}
 
       {/* Main hero content wrapper with safe top clearance for fixed NavBar */}
       <div className="pointer-events-none relative z-10 mx-auto flex min-h-dvh w-full max-w-6xl flex-col justify-end gap-5 px-6 pb-20 pt-24 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] sm:justify-center sm:gap-10 sm:px-10 sm:pb-32 sm:pt-28">
